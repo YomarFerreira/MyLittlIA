@@ -1,9 +1,8 @@
 import {rankingPosition} from './numeric-rankings.js';
 import {footballReferenceExamples} from '../adapters/football/football-reference.js';
 /**
- * Comparações numéricas genéricas, orientadas por métricas e aliases do SQLite.
- * Não converte palavras vagas como "maior" em medidas arbitrárias e nunca
- * mistura séries de fontes/épocas diferentes na mesma ordenação.
+ * Compara valores usando as métricas e os aliases do SQLite. Séries de fontes
+ * ou períodos diferentes não entram na mesma ordenação.
  */
 import {normalize} from '../persistence/database.js';
 import {buildGeographicIndex,geographicalPath} from './geographic-hierarchy.js';
@@ -30,7 +29,7 @@ const limit=(q)=> {
 const queryYear=q=>Number(q.match(/\b(?:19|20)\d{2}\b/)?.[0]??0);
 function entityScope(db,q,metric=null) {
   const classes=db.prepare("SELECT DISTINCT object FROM knowledge_relations WHERE predicate='e_um'").all().map(row=>row.object);
-  // Resolver pelo catálogo semântico, não fixar o domínio 'futebol'.
+  // Resolve o domínio pelo catálogo semântico.
   const subjectQuery=q.replace(/\b(?:em|no|na) (?:o |a )?(?:estado|cidade|municipio) (?:de|do|da)\b.*$/,'').trim();
   const possible=classes.map(klass=>({klass,mention:conceptInQuestion(db,subjectQuery,klass)}))
     .filter(item=>item.mention).sort((a,b)=>b.mention.length-a.mention.length);
@@ -56,7 +55,7 @@ function selectMetric(db,q) {
   const aliases=db.prepare('SELECT metric,alias FROM ranking_metric_aliases ORDER BY length(alias) DESC').all();
   const matches=aliases.filter(row=>phrase(q,row.alias));
   const byMetric=[...new Map(matches.map(row=>[row.metric,row])).keys()];
-  // "patrimônio" nunca deve ser confundido com "valor de mercado".
+  // Patrimônio e valor de mercado são métricas diferentes.
   if(byMetric.length>1) {
     const longest=matches[0];
     const tied=matches.filter(row=>row.alias.length===longest.alias.length);
@@ -68,7 +67,7 @@ function examples(db,subjects,index) {
   const rows=[];
   const knownLabel=db.prepare('SELECT display_name FROM entity_labels WHERE entity=?');
   for(const club of subjects){
-    // Exemplos apenas de nomes com ficha legível verificada no catálogo.
+    // Usa exemplos que tenham nome legível no catálogo.
     if(!knownLabel.get(club))continue;
     const uf=[...index.brazilianUFs.keys()].find(place=>geographicalPath(index,club,place));
     if(uf)rows.push({name:entityName(db,club),state:entityName(db,uf)});
@@ -109,7 +108,7 @@ function output(db,{q,n,scope,index,place,metric}) {
     }
     usable=usable.filter(r=>r.competition===competition);
   }
-  // Grupo por (propriedade, ano, unidade e fonte). Nunca combinar estudos/tempos.
+  // Agrupa por propriedade, ano, unidade e fonte para comparar apenas a mesma série.
   const series=new Map();
   for(const row of usable) {
     // Contagens por competição podem ter uma página de fonte por clube;
@@ -124,7 +123,7 @@ function output(db,{q,n,scope,index,place,metric}) {
     for(const row of list)if(!perEntity.has(row.entity))perEntity.set(row.entity,row);
     return {rows:[...perEntity.values()],year:list[0]?.reference_year||0,source:list[0]?.source_url,property:list[0]?.property};
   }).filter(s=>s.rows.length);
-  // Política: preferir a série mais recente, depois a maior cobertura; nenhum dado extrapolado.
+  // Prioriza a série mais recente e, em seguida, a de maior cobertura.
   candidates.sort((a,b)=>b.year-a.year||b.rows.length-a.rows.length||a.property.localeCompare(b.property));
   const dataset=candidates[0];
   if(!dataset){

@@ -1,7 +1,6 @@
 /**
- * Equivalências controladas pelo SQLite.
- * Não reescrevemos livremente as perguntas: isso confundiria palavras ambíguas
- * (ex.: "time" em outros contextos) e poderia alterar fatos do grafo.
+ * Resolve as equivalências do SQLite conforme a posição na pergunta, pois
+ * termos como "time" podem ser ambíguos.
  */
 import {normalize} from '../persistence/database.js';
 import {getLexicon} from './semantic-catalog.js';
@@ -49,8 +48,7 @@ export function geographicMention(db,question) {
   // Ordenar do maior para o menor evita cortar "Rio Grande do Norte" em "Norte".
   variants.sort((a,b)=>b.phrase.length-a.phrase.length);
   for (const row of variants) {
-    // Uma localidade somente é interpretada se ocupa a posição de local da
-    // pergunta. Exige preposição; não troca palavras aleatórias no texto.
+    // A localidade precisa ocupar a posição de local na pergunta, após uma preposição.
     const ending = new RegExp(`(?:^|\\s)(?:de|do|da|dos|das|em|no|na)\\s+${safeRegex(row.phrase)}$`);
     if (ending.test(q)) return row;
   }

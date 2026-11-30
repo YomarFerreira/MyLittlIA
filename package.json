@@ -2,6 +2,7 @@
   "name": "mylittlia-lab",
   "version": "0.34.2",
   "private": true,
+  "author": "Yomar Ferreira",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",

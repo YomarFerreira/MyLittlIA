@@ -56,7 +56,7 @@ try {
   assert.equal(generalGraphAnswer(db,'Quais os títulos dos clubes de Pernambuco?')?.kind,'graph-group-property');
   assert.equal(generalGraphAnswer(db,'Quais os principais times do RJ?').interpretation.matchedLocation,'rj');
   assert.equal(generalGraphAnswer(db,'Quais as melhores equipes de Pernambuco?').interpretation.qualifier,'importance-unverified');
-  // Sinônimos editáveis em SQLite, com efeito imediato e sem editar JavaScript.
+  // Sinônimos alterados no SQLite têm efeito imediato.
   db.prepare("INSERT INTO semantic_concept_aliases(language,domain,phrase,canonical) VALUES ('pt-BR','entity_class','esquadras','clube de futebol')").run();
   const changed=generalGraphAnswer(db,'Quais esquadras de PE?');
   assert.match(changed.answer,/Sport/);
@@ -64,6 +64,6 @@ try {
   db.prepare("INSERT INTO semantic_terms(language,kind,phrase,canonical) VALUES ('pt-BR','entity_alias','terra do frevo','pernambuco')").run();
   assert.match(generalGraphAnswer(db,'Liste as equipes da terra do frevo').answer,/Sport/);
   assert.equal(geographicMention(db,'time não pode ter dois tempos'),null);
-  // O motor não inventa ranking nem confunde desconhecimento com negativa.
+  // Dados desconhecidos não geram rankings nem respostas negativas.
   console.log('v0.30.9: equivalências SQL, abreviações, perguntas contextuais, classes gerais, distinção de ranking e personalização OK');
 } finally {db.close();rmSync(dir,{recursive:true,force:true});}

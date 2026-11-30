@@ -1,4 +1,4 @@
-// Interpretador semântico didático: padrões explícitos, NÃO uma LLM.
+// Interpretador semântico baseado em padrões explícitos.
 const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const facts = {
   gato: { drink: 'água', food: 'ração própria para gatos' },

@@ -1,4 +1,4 @@
--- Exemplos por par pergunta/resposta; modelo e historico seguem no SQLite.
+-- Exemplos de treinamento por par de pergunta e resposta.
 CREATE TABLE IF NOT EXISTS neural_training_examples (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   question TEXT NOT NULL,

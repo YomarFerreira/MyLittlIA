@@ -11,11 +11,9 @@ export const normalize = text => String(text).toLocaleLowerCase('pt-BR')
 
 export function openDatabase(path, { seed = true } = {}) {
     mkdirSync(dirname(path), { recursive: true });
-    // A atualização nunca remove nem recria um banco já existente.
     const isNewDatabase = !existsSync(path);
     const db = new DatabaseSync(path);
     db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
-    // Schema is versioned. Future changes belong in separate migrations.
     const migrated = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'").get();
     if (!migrated || !db.prepare('SELECT version FROM schema_migrations WHERE version=1').get()) {
         db.exec('BEGIN');
@@ -43,7 +41,7 @@ export function openDatabase(path, { seed = true } = {}) {
         } catch (error) { db.exec('ROLLBACK'); throw error; }
     }
     applyMigrations(db);
-    // Reaproveita o historico v0.13.2 sem exigir novo treinamento.
+    // Reaproveita o histórico existente sem exigir novo treinamento.
     // Reprocessamento idempotente: pares e vinculos possuem UNIQUE/PRIMARY KEY.
     db.exec('BEGIN IMMEDIATE');
     try {

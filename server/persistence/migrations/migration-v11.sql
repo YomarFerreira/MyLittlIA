@@ -1,4 +1,4 @@
--- v0.29.4 - preferências de apresentação da interface; sem modificar conhecimento ou histórico.
+-- Preferências de apresentação da interface.
 CREATE TABLE IF NOT EXISTS app_preferences (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL,

@@ -16,7 +16,7 @@ const dir=mkdtempSync(join(tmpdir(),'mylittlia-v03013-'));
 const db=openDatabase(join(dir,'test.db'),{seed:false});
 try {
  assert.ok(db.prepare('SELECT MAX(version) AS v FROM schema_migrations').get().v>=22);
- // Dados de amostra retirados do lote, importados apenas para regressão sem tocar no banco do usuário.
+ // Amostra de dados do lote.
  const subjects=['sport','nautico','flamengo','corinthians'];
  for(const c of subjects)createRelation(db,{subject:c,predicate:'e_um',object:'clube_de_futebol',source_type:'imported'});
  for(const [uf,place] of [['pernambuco','nordeste'],['rio_de_janeiro','sudeste']]){

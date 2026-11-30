@@ -1,4 +1,3 @@
-// Conhecimento explícito: NÃO é incorporado aos pesos neurais.
 const KEY='mylittlia-knowledge-v0.6';
 const initial=[
  {question:'Qual é a capital do Rio de Janeiro?',answer:'A capital do estado do Rio de Janeiro é Rio de Janeiro.',intent:'capital'},
@@ -14,7 +13,6 @@ export function replaceKnowledge(items) {
     memory = items.map(({id, question, answer, intent}) => ({id, question, answer, intent}));
 }
 export function browserKnowledgeForMigration() {
-    // Não remove a cópia anterior; a migração é sempre não destrutiva.
     try {
         const old = JSON.parse(localStorage.getItem(KEY) || 'null');
         return Array.isArray(old) ? old : [];

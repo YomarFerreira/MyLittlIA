@@ -45,13 +45,13 @@ export function incorporateMunicipalAreas(db, question, answer) {
   for(const item of items) {
     const numeric=String(item.area).replace('.',',');
     const existing=db.prepare(`SELECT id,object FROM knowledge_relations WHERE subject=? AND predicate='area_km2'`).all(item.municipality.replaceAll(' ','_'));
-    // Conflict-safe: never add a second incompatible numerical measurement silently.
+    // Identifica medições numéricas incompatíveis antes de gravar.
     if(existing.some(row=>row.object!==numeric))continue;
     for(const rel of [
       {subject:item.municipality,predicate:'pertence_a',object:item.state},
       {subject:item.municipality,predicate:'area_km2',object:numeric}
     ]) {
-      // These two predicates have fixed, non-updating semantics.
+      // Estes dois predicados têm significado fixo.
       const subject=normalize(rel.subject).replaceAll(' ','_');
       const object=rel.predicate==='area_km2' ? rel.object : normalize(rel.object).replaceAll(' ','_');
       const found=db.prepare('SELECT id FROM knowledge_relations WHERE subject=? AND predicate=? AND object=?').get(subject,rel.predicate,object);

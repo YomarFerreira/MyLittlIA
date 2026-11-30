@@ -1,6 +1,5 @@
 import {readableName} from './proper-names.js';
-// A apresentação da resposta não altera decisões do motor de inferência.
-// O resultado estruturado e sua explicação técnica permanecem no trace.
+// Formata a resposta e preserva os dados estruturados no trace.
 const display = (db,s) => readableName(String(s ?? ''),db);
 const fmt = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 3});
 const labels = {area:'área', population:'população', gdp:'PIB'};

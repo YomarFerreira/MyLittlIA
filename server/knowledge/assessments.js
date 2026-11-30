@@ -1,5 +1,4 @@
-// v0.25: avaliação de evidência, NÃO probabilidade de verdade.
-// Pesos manuais em knowledge_relations.confidence jamais são modificados.
+// Avalia evidências separadamente dos pesos manuais das relações.
 const norm = s => String(s ?? '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const reviewTerms = /violenc|bonit|melhor|pior|badalad|rico|principal|famos|preferid|perigos|qualidade|relevan/;
 const negative = /^(?:nao_|não_)|^(?:nao |não )/;
@@ -14,7 +13,7 @@ export function assessRelations(db, {limit=2000, dryRun=false}={}) {
     const predicate=norm(r.predicate), origin=String(r.source_type||'legacy'), count=Number(r.evidence_count)||0;
     const same=byRelation.get(`${norm(r.subject)}|${predicate}`)||[];
     const different=same.filter(x=>norm(x.object)!==norm(r.object));
-    // List/multi-valued predicates are not inherently contradictory.
+    // Predicados multivalorados podem ter objetos diferentes sem haver conflito.
     const singleValue=/^(?:tem_capital|capital|area_km2|populacao|pib|numero_patas_tipico)$/.test(predicate);
     const conflict=singleValue&&different.length>0;
     const subjective=reviewTerms.test(predicate+' '+norm(r.object));

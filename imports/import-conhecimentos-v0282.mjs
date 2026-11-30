@@ -1,9 +1,8 @@
 /**
- * Importação conservadora de geografia, animais, bebidas e cores.
+ * Importa conhecimentos de geografia, animais, bebidas e cores.
  *   node imports/import-conhecimentos-v0282.mjs --dry-run [--db caminho]
  *   node imports/import-conhecimentos-v0282.mjs --apply   [--db caminho]
- * Nunca substitui relação existente, peso, nem banco; --dry-run abre read-only.
- * Importa referências documentais, mas NÃO verifica a verdade de cada relação.
+ * --dry-run abre o banco somente para leitura.
  */
 import {readFileSync,existsSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';

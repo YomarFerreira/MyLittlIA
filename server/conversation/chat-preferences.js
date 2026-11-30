@@ -1,4 +1,3 @@
-// A ordenação do chat é uma preferência de apresentação, não altera a ordem do histórico.
 export const CHAT_ORDERS = Object.freeze(['newest', 'oldest']);
 export function getChatOrder(db) {
   const record = db.prepare("SELECT value FROM app_preferences WHERE key='chat.order'").get();

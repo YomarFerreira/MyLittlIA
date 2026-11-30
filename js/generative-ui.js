@@ -1,5 +1,3 @@
-// Este laboratório opera em paralelo à conversa tradicional.
-// Não apresenta respostas experimentais como fatos confirmados.
 const el = id => document.getElementById(id);
 const mode=()=>el('gen-mode').value;
 const endpoint=path=>mode()==='word'?'word/'+path:path;
@@ -53,7 +51,6 @@ draw([]);update().catch(error=>{el('gen-status').textContent=error.message;});
 
 
 // Exemplos de treinamento já armazenados no SQLite.
-// Esta consulta é independente do modo de geração selecionado.
 let neuralExamples = [];
 async function examplesApi(path, data) {
     const response = await fetch('/api/generative/examples' + path, {

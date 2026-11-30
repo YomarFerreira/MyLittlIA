@@ -1,8 +1,6 @@
 import {hasUnboundReference} from '../conversation/entity-reference.js';
 import {extractTeachingFacts} from './conversational-graph.js';
-// v0.28.3 — Validação conservadora de ensinamentos.
-// Uma incompatibilidade lexical não prova que um fato é falso. Nunca rejeitar
-// automaticamente registros antigos; somente impedir aprovação de não-fatos claros.
+// Valida ensinamentos; uma incompatibilidade lexical não prova que o fato é falso.
 import { normalize } from '../persistence/database.js';
 import { parseMunicipalAreaTeaching } from './structured-teaching.js';
 
@@ -31,8 +29,7 @@ export function evaluateTeaching(question, answer) {
     if (!areas.length && structured && /\b(?:municipios|cidades|km2|extensao|area)\b/.test(normalize(q))) {
       review('unparsed-list','A lista não pôde ser interpretada com segurança como medidas numéricas. Confira os itens antes de aprovar.');
     }
-    // Quando a pergunta cita um assunto concreto e a explicação parece falar de
-    // outro sujeito completamente diferente, oferecer revisão, nunca rejeitar.
+    // Se a explicação parece tratar de outro sujeito, encaminha para revisão.
     const qt=tokens(q), at=tokens(a);
     const shared=[...qt].some(word=>at.has(word) || [...at].some(t=>t.startsWith(word.slice(0,5)) && word.length>=5));
     const wellFormed=areas.length>0 || /\b(?:e|sao|possui|tem|fica|localiza|corresponde|consiste|significa|inventa|inventada|inventado|foi|eram|mede|apresenta|produz|contem|pertence|aconteceu|nasceu|morreu)\b/.test(cleaned);

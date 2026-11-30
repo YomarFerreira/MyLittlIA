@@ -18,9 +18,8 @@ const valid = f => f && f.subject?.length>=2 && f.subject.length<=100 && f.objec
 const fact = (s,p,o) => ({subject:slug(s),predicate:p,object:p==='possui_cor'?color(o):slug(o)});
 const splitValues = s => s.split(/\s*(?:,|\be\b|\bou\b)\s*/).map(tidy).filter(Boolean);
 
-// Vocabulário de lugares e categorias vem das relações aprovadas, e não de uma
-// lista de estados escrita no interpretador. Evita cortar "Rio de Janeiro" em
-// "rio" + "janeiro" e "Rio Grande do Norte" em "rio grande" + "norte".
+// Obtém lugares e categorias das relações aprovadas para reconhecer nomes
+// compostos, como "Rio de Janeiro" e "Rio Grande do Norte".
 function graphVocabulary(db, predicate, condition='') {
   if (!db) return [];
   try {
@@ -49,16 +48,13 @@ function categoryAndLocation(rest,db) {
     const m=remainder.match(/^(?:de|do|da|dos|das)\s+(.+)$/);
     if (m) return {category,location:m[1]};
   }
-  // Compatibilidade com o caso inicial antes da importação de UFs ou categorias.
-  // O local pode conter três ou mais palavras. Não deduzimos outros padrões
-  // ambíguos sem apoio no grafo: o usuário poderá revisar uma proposta de classe.
+  // Fallback para bases que ainda não têm UFs ou categorias cadastradas.
   const football=rest.match(/^((?:clube|time) de futebol)\s+(?:de|do|da|dos|das)\s+(.+)$/);
   if (football) return {category:football[1],location:football[2]};
   return null;
 }
 
-// Análise conservadora: frases declarativas, sem interrogação. Casos ambíguos
-// continuam na revisão humana. Não é um analisador universal de linguagem.
+// Analisa frases declarativas; casos ambíguos seguem para revisão.
 export function extractTeachingFacts(input, db=null) {
   const text=tidy(input);
   if (!text || text.length>2000 || text.includes('?')) return [];
@@ -99,8 +95,7 @@ export function extractTeachingFacts(input, db=null) {
       subject=cleanSubject(m[1]); found.push(fact(subject,'possui',m[2]));
     }
   }
-  // Padroniza a classe também no ensino: uma informação sobre "time de
-  // futebol" deve alimentar o mesmo conceito de "clube de futebol".
+  // "Time de futebol" e "clube de futebol" devem alimentar o mesmo conceito.
   const canonicalFacts=found.filter(f=>valid(f) && !hasUnboundReference(read(f.subject))).map(f=>f.predicate==='e_um' && db
     ? {...f,object:slug(canonicalClass(db,f.object))}:f);
   return [...new Map(canonicalFacts.map(f=>[`${f.subject}|${f.predicate}|${f.object}`,f])).values()].slice(0,20);
@@ -138,15 +133,10 @@ function subjectMentioned(db,q) {
   return subjects.find(s=>matches(s,q))??null;
 }
 /**
- * Consulta genérica de entidades por classe e local. Uma palavra diferente
- * pode identificar a mesma categoria, mas "principais" é uma solicitação de
- * ranking — não um sinônimo de "existentes".
- *
- * Usa as classes EFETIVAMENTE presentes no grafo e equivalências no SQLite.
- * Não muda fatos nem presume que a lista de conhecidos seja um ranking.
+ * Consulta entidades por classe e local, usando os aliases do SQLite.
+ * "Principais" indica ranking e não equivale a uma listagem comum.
  */
-// Leitura agrupada de propriedades REAIS dos membros encontrados pelo grafo.
-// Não transforma "conhecer o clube" em "conhecer o faturamento ou seus títulos".
+// Agrupa as propriedades cadastradas dos membros encontrados no grafo.
 export function classPropertiesByLocationAnswer(db,input) {
   const q=normalize(input).replace(/^(?:(?:ok|certo|entao|bem|agora|sim|e)\s+){1,5}/,'');
   if(!/^(?:quais?|cite|lista|liste|mostre|me diga|me fale|fale|conhece|voce conhece|vc conhece|quanto|quantos|quantas|qual)\b/.test(q)) return null;
@@ -207,8 +197,7 @@ export function classPropertiesByLocationAnswer(db,input) {
     explanation:'Cruzei a classificação de entidades, seus locais comprovados e atributos individuais aprovados no SQLite. Não herdei atributos da região nem criei dados para registros ausentes.'};
 }
 
-// Listagens extensas são apresentadas como amostra geográfica, não como um
-// despejo de centenas de nomes. A quantidade real permanece na interpretação.
+// Listas extensas exibem uma amostra; a quantidade total permanece na interpretação.
 function conciseClassList(db,entries,index,klass,place) {
   const hasLabels=Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='entity_labels'").get());
   const readLabel=hasLabels?db.prepare('SELECT display_name FROM entity_labels WHERE entity=?'):null;
@@ -233,7 +222,7 @@ export function classByLocationAnswer(db,input) {
   if (!q) return null;
   q=q.replace(/^(?:(?:ok|certo|entao|bem|agora|sim|e)\s+){1,5}/,'');
   if (!/^(?:(?:quais?|cite|lista|liste|mostre|me diga|me fale|fale|conhece|voce conhece|vc conhece)\b)/.test(q)) return null;
-  // Não transformar uma pergunta sobre atributos dos grupos em uma simples listagem.
+  // Perguntas sobre atributos dos grupos não são simples listagens.
   if (/\b(?:cores?|titulos?|torcidas?|uniformes?|mascotes?|escudos?|jogadores?|patrocinadores?|fundacao|fundados?|populacao|pib|salarios?|faturamentos?|receitas?|lucros?|tamanhos?|capacidades?|estadios?|valor(?:es)? de mercado|fundadores?)\b/.test(q)) return null;
   const place=geographicMention(db,q) || geographicMention(db,q.replace(/\s+(?:voce|vc)\s+conhece$/,''));
   if (!place) return null;
@@ -292,7 +281,7 @@ export function generalGraphAnswer(db,input) {
   const classResponse=classByLocationAnswer(db,input);
   if(classResponse) return classResponse;
   let m, key=null, vars=null, path=[];
-  // Respostas com leitura em ambos os sentidos sem cadastrar perguntas prontas.
+  // Consulta as relações nos dois sentidos.
   if((m=q.match(/^(?:quais?\s+)?(?:clubes?|times?)\b.*\b(?:usam|utilizam|possuem|tem|têm)\s+(?:a\s+)?(?:cor\s+)?([a-z]+)\??$/)) && colors.includes(m[1])) {
     const colorValue=color(m[1]);const relations=edges(db,'possui_cor',colorValue);
     const found=relations.filter(r=>outgoing(db,r.subject,'e_um').some(c=>classificationMatches(db,c.object,'clube de futebol')));

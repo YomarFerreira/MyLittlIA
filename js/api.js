@@ -1,4 +1,4 @@
-// API local: SQLite é acessado SOMENTE pelo backend Node.js.
+// Acesso à API local.
 export async function api(path, { method = 'GET', data } = {}) {
     const response = await fetch(`/api${path}`, {
         method,

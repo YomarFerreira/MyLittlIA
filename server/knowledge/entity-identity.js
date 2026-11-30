@@ -29,7 +29,7 @@ export function registerGeographicAliases(db,entity,klass) {
 }
 export function resolveEntityText(db,text) {
  const aliases=db.prepare('SELECT alias,canonical_id FROM entity_aliases ORDER BY length(alias) DESC').all();
- // One pass avoids cascades and never substitutes part of a longer word.
+ // Uma única passagem evita substituições em cascata ou dentro de palavras maiores.
  const map=new Map(aliases.map(row=>[row.alias.replaceAll('_',' '),row.canonical_id.replaceAll('_',' ')]));
  if(!map.size)return text;
  const escaped=[...map.keys()].map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));

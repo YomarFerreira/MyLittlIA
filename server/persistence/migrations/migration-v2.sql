@@ -1,4 +1,3 @@
--- Migração incremental. Nunca apaga dados preexistentes.
 CREATE INDEX IF NOT EXISTS ix_relation_triplet
 ON knowledge_relations(subject, predicate, object);
 CREATE TABLE IF NOT EXISTS conversations (

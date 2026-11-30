@@ -1,4 +1,4 @@
--- v17: amplia catálogo de propriedades e descrição sonora. Sem alteração dos fatos.
+-- Catálogo de propriedades e descrição sonora.
 INSERT OR IGNORE INTO conversational_templates(language,template_key,template_text) VALUES
  ('pt-BR','property-sound-description','Em português, {entity} {values}.'),
  ('pt-BR','property-distribution','Sobre a distribuição geográfica de {entity}, sei que {values}.'),

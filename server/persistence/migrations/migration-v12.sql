@@ -1,4 +1,4 @@
--- v12: modelos de resposta conversacional configuráveis; sem modificar dados existentes.
+-- Modelos de resposta conversacional.
 CREATE TABLE IF NOT EXISTS conversational_templates (
   language TEXT NOT NULL DEFAULT 'pt-BR',
   template_key TEXT NOT NULL,

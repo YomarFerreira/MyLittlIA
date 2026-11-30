@@ -18,7 +18,7 @@ function getEntities(db) {
 }
 function findEntity(db,input) {
  const names=getEntities(db);
- // Usa os aliases revisados compartilhados com cadastro e importação.
+ // Usa os aliases compartilhados com cadastro e importação.
  const raw=normalize(resolveEntityText(db,input));
  const candidates=[];
  for(const [name,id] of names) {

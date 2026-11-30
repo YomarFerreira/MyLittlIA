@@ -1,4 +1,4 @@
--- v15: formas linguísticas por predicado, separadas dos fatos e das regras de inferência.
+-- Formas linguísticas por predicado.
 CREATE TABLE IF NOT EXISTS semantic_predicate_phrases (
  language TEXT NOT NULL DEFAULT 'pt-BR',
  property TEXT NOT NULL,

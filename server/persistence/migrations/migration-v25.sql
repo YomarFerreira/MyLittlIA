@@ -1,4 +1,4 @@
--- Lote 021: procedência das séries e perfis de referência; não altera fatos anteriores.
+-- Procedência das séries e perfis de referência.
 ALTER TABLE entity_facts ADD COLUMN source_series TEXT;
 ALTER TABLE entity_facts ADD COLUMN measurement_scope TEXT;
 CREATE TABLE football_reference_profiles (

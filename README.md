@@ -238,3 +238,7 @@ O laboratório reconhece estruturas e executa mecanismos específicos. Não poss
 Contribuições podem ampliar os exemplos, melhorar a visualização, acrescentar operações reutilizáveis e aperfeiçoar os modelos e testes. Ao corrigir um comportamento, prefira mecanismos compartilhados e testes que reproduzam o problema, preservando a distinção entre dados, interpretação, evidências e treinamento.
 
 O histórico de alterações está no [CHANGELOG.md](CHANGELOG.md).
+
+## Autoria
+
+Projeto idealizado e desenvolvido exclusivamente por **Yomar Ferreira**.

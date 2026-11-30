@@ -1,6 +1,5 @@
 /** Lote 014 — relações introdutórias sobre anatomia de animais.
  * Uso: node imports/import-mylittlia-lote-014-caracteristicas-animais.mjs --dry-run|--apply
- * Um arquivo, sem dependências, sem alterações em pesos nem exclusões.
  */
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';

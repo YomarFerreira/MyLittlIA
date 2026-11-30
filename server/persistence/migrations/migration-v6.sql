@@ -1,4 +1,4 @@
--- Conhecimento recebido no chat não é conhecimento aprovado.
+-- Ensinamentos recebidos no chat, pendentes de aprovação.
 CREATE TABLE IF NOT EXISTS conversational_teachings (
  id TEXT PRIMARY KEY,
  conversation_id TEXT REFERENCES conversations(id) ON DELETE SET NULL,

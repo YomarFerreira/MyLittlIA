@@ -1,5 +1,5 @@
-// Importador MylittlIA: um arquivo, --dry-run / --apply.
-// As fontes foram consultadas durante a preparação do lote; a importação funciona offline.
+// Uso: --dry-run para simular ou --apply para importar.
+// As fontes acompanham os registros; a importação funciona offline.
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -3103,10 +3103,9 @@ for (const [s,p,o,url,year] of records) {
 }
 let db;
 try {
-  // Dry-run só consulta. Mesmo com v18 pendente, não modifica o banco.
+  // A simulação apenas consulta o banco, mesmo com migrations pendentes.
   if (mode === 'apply') {
-    // Aplica TODAS as migrations pendentes da versão instalada, incluindo v18,
-    // sem recriar arquivo, sem seed e sem alterar dados/ ou pesos de relações.
+    // Aplica as migrations pendentes antes da importação.
     const migrated = openDatabase(dbPath, {seed:false});
     migrated.close();
   }

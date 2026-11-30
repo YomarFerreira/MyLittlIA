@@ -1,4 +1,4 @@
-/** Lote 011 - interpretação de contexto relacional e definições; 2 comandos, sem arquivos auxiliares. */
+/** Lote 011: interpretação de contexto relacional e definições. */
 import {existsSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
@@ -13,7 +13,7 @@ if(idx>=0&&!args[idx+1]) throw Error('Caminho --db não informado');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const dbPath=resolve(idx>=0?args[idx+1]:resolve(root,'data/mylittlia.db'));
 if(!existsSync(dbPath)) throw Error('Banco SQLite não encontrado: '+dbPath);
-// Conceitos genéricos, sem atribuir PIB, população ou área a municípios específicos.
+// Conceitos gerais, sem valores de municípios específicos.
 const facts=[
  ["pergunta_relacional", "consulta", "relacao_entre_entidades"],
  ["consulta_de_definicao", "consulta", "classificacao_de_entidade"],
@@ -38,7 +38,7 @@ const db=new DatabaseSync(dbPath,{readOnly:dry});
 try {
  const find=db.prepare('SELECT 1 FROM knowledge_relations WHERE subject=? AND predicate=? AND object=? LIMIT 1');
  const canon=x=>normalize(x).replaceAll(' ','_');
- // Valide tudo antes da simulação e da escrita; mesmo critério em ambos os modos.
+ // Valida todos os dados antes da simulação ou da gravação.
  const pending=[];
  const seen=new Set();
  const insert=db.prepare(`INSERT INTO knowledge_relations

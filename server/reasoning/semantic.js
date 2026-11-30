@@ -1,14 +1,12 @@
 import { normalize } from '../persistence/database.js';
 import { inferRelation, extractStatement } from '../knowledge/relations.js';
 
-// Recuperação semântica limitada: interpretação explícita e rastreável.
-// NÃO é um modelo generativo nem embeddings semânticos treinados.
+// Recuperação semântica por interpretação explícita.
 const UNKNOWN = 'Ainda não tenho conhecimento suficiente para responder a essa pergunta.';
 
 /**
- * Escala qualitativa didática para afirmações sobre violência.
- * Os limites representam uma avaliação manual, NÃO dados de criminalidade.
- * O número fica somente no trace/inspetor técnico.
+ * Converte a avaliação manual em uma escala qualitativa sobre violência.
+ * Os limites não representam dados de criminalidade.
  */
 export function violenceLevel(weight) {
     if (weight < 0.1) return 'não aparenta ter um nível elevado de violência';
@@ -145,11 +143,10 @@ export function semanticAnswer(db, question) {
         return {kind:'unknown',answer:UNKNOWN,interpretation,
             reason:'Local reconhecido, mas não há conhecimento cadastrado para sua capital.'};
     }
-    // Mantém a inferência relacional anterior para outras perguntas suportadas.
+    // Usa a inferência relacional para as outras perguntas suportadas.
     const graph = inferRelation(db, question);
     if (graph && graph.kind !== 'unknown') return {...graph, interpretation:{...interpretation,parser:'knowledge-graph'}};
-    // Verifica afirmações gerais já aprovadas. Para descrições subjetivas,
-    // apresenta a origem explicitamente, sem convertê-las em fatos comprovados.
+    // Consulta afirmações aprovadas e identifica a origem das descrições subjetivas.
     if (String(question).trim().endsWith('?')) {
         const claim = extractStatement(String(question).trim().replace(/\?+$/, ''));
         if (claim) {
@@ -158,9 +155,8 @@ export function semanticAnswer(db, question) {
             let match = db.prepare(`SELECT id,subject,predicate,object,source_type,confidence,evidence_count
                 FROM knowledge_relations WHERE subject=? AND predicate=? AND object=? LIMIT 1`)
                 .get(subject, claim.predicate, object);
-            // Compatibilidade com registros criados pela versão antiga, que
-            // interpretava erroneamente 'Sergipe não é violenta' como sujeito 'sergipe_nao'.
-            // Não modifica o banco do usuário: apenas interpreta a avaliação inversa.
+            // Registros legados podem guardar 'Sergipe não é violenta' com o sujeito
+            // 'sergipe_nao'; nesse caso, a avaliação precisa ser invertida.
             let legacyNegative = false;
             if (!match && claim.predicate === 'caracteristica') {
                 match = db.prepare(`SELECT id,subject,predicate,object,source_type,confidence,evidence_count

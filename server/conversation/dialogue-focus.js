@@ -1,8 +1,6 @@
 /**
- * Resolução conservadora de referências entre turnos.
- * Um complemento curto herda apenas o atributo do tópico recente. Nunca usa
- * rankings municipais antigos para interpretar clubes, animais ou organizações.
- * Templates de resposta são recuperados do SQLite.
+ * Resolve referências entre turnos. Um complemento curto herda apenas o
+ * atributo do tópico recente.
  */
 import {normalize} from '../persistence/database.js';
 import {renderConversationalTemplate} from '../language/response-templates.js';
@@ -62,7 +60,6 @@ export function resolveDialogueFocus(db,text,history=[]) {
   const q=normalizedText(text), prev=previousClubTopic(db,history);
   if (!q) return null;
   // Uma relação anafórica requer uma pergunta explícita anterior sobre o atributo.
-  // NUNCA procura uma questão parecida em todo o histórico.
   const short=q.match(/^e\s+(?:do|da|de|dos|das|o|a)\s+(.+)$/);
   if(short && prev){
     const entity=knownSubject(db,short[1]);
@@ -84,8 +81,7 @@ export function resolveDialogueFocus(db,text,history=[]) {
       }
     }
   }
-  // Consultas de títulos: identifica corretamente a falta de evidência e
-  // não inventa um ranking, mesmo que existam clubes no banco.
+  // Consultas de títulos dependem de medidas cadastradas, não só da existência de clubes.
   if(titles.test(q) && (clubTerms.test(q) || knownSubject(db,q))) {
     const loc=geographicMention(db,q);
     const clubs=loc?clubAtLocation(db,loc.canonical):knownSubject(db,q)?[knownSubject(db,q)]:[];

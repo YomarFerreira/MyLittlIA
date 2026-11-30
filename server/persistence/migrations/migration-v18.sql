@@ -1,4 +1,4 @@
--- v18: propostas multirrelação, revisão e rastreabilidade. Apenas adições.
+-- Propostas com várias relações, revisão e rastreabilidade.
 ALTER TABLE knowledge_proposals ADD COLUMN batch_id TEXT;
 ALTER TABLE knowledge_proposals ADD COLUMN source_url TEXT;
 ALTER TABLE knowledge_proposals ADD COLUMN reference_year INTEGER;

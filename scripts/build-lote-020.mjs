@@ -1,4 +1,4 @@
-// Gerador reproduzível do JSON de referência. Os valores vêm de fontes identificadas.
+// Gera o JSON de referência do lote 020.
 import {writeFileSync} from 'node:fs';
 const sports=[
  ['flamengo',5096],['palmeiras',4395],['corinthians',3971],['atletico_mineiro',3373],

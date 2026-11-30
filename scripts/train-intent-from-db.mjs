@@ -1,4 +1,4 @@
-/** Retreinamento de intenção a partir do SQLite. Sem --apply, nunca modifica o banco. */
+/** Retreina o classificador de intenção. Sem --apply, apenas exibe uma prévia. */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -19,9 +19,7 @@ if (!existsSync(dbPath)) {
 
 let db;
 try {
-  // --apply é uma operação de escrita explícita: aplica migrations pendentes
-  // usando exatamente a mesma rotina que npm start, ANTES de ler as amostras.
-  // O modo de prévia permanece realmente somente leitura.
+  // Com --apply, as migrations pendentes precisam ser aplicadas antes da leitura das amostras.
   db = apply
     ? openDatabase(dbPath, { seed: false })
     : new DatabaseSync(dbPath, { readOnly: true });

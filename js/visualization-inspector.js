@@ -1,7 +1,4 @@
-/**
- * A preferência do inspetor pertence à interface, não ao processamento da IA.
- * Ela permanece ativa enquanto o usuário navega entre as camadas.
- */
+// Preferência de visualização, mantida ao navegar entre as camadas.
 let selectedInspectorView = 'simple';
 
 /** Explicações didáticas para as nove etapas do pipeline. */
@@ -166,7 +163,6 @@ export function renderInspector(container, step, index, navigation = {}) {
   }
   simple.onclick = () => show('simple');
   technical.onclick = () => show('technical');
-  // Navegação compacta: botões de ícone com nomes acessíveis.
   const navigationGroup = document.createElement('div');
   navigationGroup.className = 'inspector-navigation';
 
@@ -174,7 +170,6 @@ export function renderInspector(container, step, index, navigation = {}) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `inspector-nav inspector-${direction}`;
-    // Ícones vetoriais inline: sem fontes externas ou dependências de rede.
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '17');
     svg.setAttribute('height', '17');

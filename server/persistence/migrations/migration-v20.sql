@@ -1,5 +1,4 @@
--- v20: respostas sobre continuidade conversacional orientadas por dados.
--- Sem alteração de conhecimentos; preserva templates editados anteriormente.
+-- Respostas sobre a continuidade da conversa.
 INSERT OR IGNORE INTO conversational_templates(language,template_key,template_text) VALUES
  ('pt-BR','focus-property-unavailable','Ainda não tenho informações sobre {property} de {entity}. Isso não significa que a informação não exista; apenas não está cadastrada entre os conhecimentos que consigo consultar.'),
  ('pt-BR','focus-club-titles-unavailable','Conheço estes clubes de futebol de {location}: {entities}. Entretanto, ainda não tenho os títulos registrados de forma suficiente para informar suas conquistas ou classificá-los por importância.'),

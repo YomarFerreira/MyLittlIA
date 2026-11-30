@@ -3,7 +3,7 @@ import {renderConversationalTemplate} from '../language/response-templates.js';
 const norm=value=>normalize(String(value??''));
 const contains=(text,phrase)=>(' '+norm(text)+' ').includes(' '+norm(phrase)+' ');
 
-// Resolve a question about the wording of the last answer, without inventing causes.
+// Resolve perguntas sobre os termos usados na última resposta.
 export function explainWording(db,text,frame) {
  const q=norm(text),answer=frame?.lastResult?.answer??'';
  const target=q.match(/^(?:por que|porque|o que significa|o que voce quis dizer com|explique(?: a palavra| o termo)?)\s+(?:(?:voce|vc) (?:disse|usou|falou) )?(.+)$/)?.[1];
@@ -12,7 +12,7 @@ export function explainWording(db,text,frame) {
  const selected=entries.filter(row=>contains(target,row.template_key.slice(8))&&contains(answer,row.template_key.slice(8))).sort((a,b)=>b.template_key.length-a.template_key.length)[0];
  if(!selected)return null;
  const phrase=selected.template_key.slice(8);
- // An explicit new subject must not be absorbed into the previous explanation.
+ // Um novo sujeito explícito não pertence à explicação anterior.
  const filler=new Set('a o as os de do da e essa esta esse este palavra termo expressao na resposta anterior voce vc disse usou falou quer dizer'.split(' '));
  if(norm(target).split(' ').some(word=>!filler.has(word)&&!contains(answer,word)))return null;
  const path=frame.lastResult.path??[];

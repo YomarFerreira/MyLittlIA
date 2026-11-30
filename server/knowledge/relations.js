@@ -59,8 +59,7 @@ export function updateRelationWeight(db, id, payload) {
     return db.prepare('SELECT * FROM knowledge_relations WHERE id=?').get(id);
 }
 
-// Extrator de relações por padrões gerais. Não é uma LLM: o usuário revisa
-// cada proposta antes de ela se tornar conhecimento recuperável.
+// Extrai relações por padrões; cada proposta passa por revisão antes de ser consultada.
 export function extractLimbStatement(text) {
     let input = normalize(text).replace(/[.!]+$/, '').trim();
     if (input.includes('?')) return null;
@@ -117,7 +116,6 @@ export function extractStatement(text) {
             ? {subject:object, predicate, object:subject}
             : {subject, predicate, object};
         if (result.subject.length < 2 || result.object.length < 1 || result.subject.length > 100 || result.object.length > 100) return null;
-        // Uma afirmação ensinada não significa que seja fato comprovado.
         return {...result, extraction:'structural-pattern', verified:false};
     }
     return null;
@@ -178,7 +176,7 @@ export function reviewProposal(db, id, decision) {
         const proposal = db.prepare('SELECT * FROM knowledge_proposals WHERE id=?').get(id);
         if (!proposal) throw Object.assign(new Error('Proposta não encontrada.'), { status:404 });
         if (proposal.status !== 'pending') throw Object.assign(new Error('Proposta já analisada.'), { status:409 });
-        // Propriedades singulares conflitantes exigem revisão humana; cores e classes são multivaloradas.
+        // Propriedades singulares podem conflitar; cores e classes aceitam vários valores.
         if(decision==='approved' && ['localizado_em','fundado_em','tem_capital','numero_patas_tipico'].includes(proposal.predicate)) {
             const conflicting=db.prepare(`SELECT object FROM knowledge_relations WHERE subject=? AND predicate=? AND object<>? LIMIT 1`)
                 .get(proposal.subject,proposal.predicate,proposal.object);
@@ -187,7 +185,6 @@ export function reviewProposal(db, id, decision) {
         const relation = decision==='approved' ? createRelation(db,proposal) : null;
         if(relation && (proposal.source_url || proposal.reference_year)) {
             const row=db.prepare('SELECT id FROM knowledge_relations WHERE subject=? AND predicate=? AND object=?').get(proposal.subject,proposal.predicate,proposal.object);
-            // Não substitui metadados anteriores sem revisão explícita.
             db.prepare(`INSERT OR IGNORE INTO relation_provenance(relation_id,source_url,reference_year,source_note) VALUES (?,?,?,?)`)
                 .run(row.id,proposal.source_url,proposal.reference_year,'Informação revisada pelo usuário; a aprovação não equivale à verificação externa.');
         }
@@ -197,8 +194,7 @@ export function reviewProposal(db, id, decision) {
     } catch(error) { db.exec('ROLLBACK'); throw error; }
 }
 
-// Um score de classificação de caminhos, NÃO uma probabilidade calibrada.
-// Relações sem confiança avaliada permanecem NULL e são explicitamente sinalizadas.
+// Pontua os caminhos; relações sem confiança avaliada permanecem NULL.
 export function scorePath(path) {
     const effective = edge => edge.confidence ?? (edge.assessment_status === 'evidence' && Number.isFinite(edge.assessment_score) ? edge.assessment_score : null);
     const known = path.filter(edge => effective(edge) !== null);
@@ -215,9 +211,7 @@ function rankPaths(paths) {
             || a.path.length - b.path.length);
 }
 
-// Inferência conservadora: relações aprovadas são as únicas premissas.
-// Pesos manuais servem para classificar caminhos, não são probabilidades calibradas.
-// Nenhum caminho derivado é salvo automaticamente no banco.
+// Infere a partir de relações aprovadas e usa os pesos para ordenar os caminhos.
 export function inferGraph(db, question) {
     const raw = normalize(question);
     const clean = value => value.replace(/^(?:o|a|os|as|um|uma) /, '').trim().replaceAll(' ', '_');
@@ -244,8 +238,7 @@ export function inferGraph(db, question) {
         }
         return rankPaths(results);
     };
-    // Perguntas geográficas de confirmação, baseadas em uma relação explícita.
-    // A ausência de relação não autoriza resposta negativa.
+    // Confirma relações geográficas explícitas; a ausência não permite uma negativa.
     const locationQuestion = raw.match(/^(?:o |a )?(.+?) (?:fica|esta localizado|esta localizada|se localiza) (?:em|no|na) (.+)$/);
     if (locationQuestion) {
         const subject = clean(locationQuestion[1]);
@@ -267,15 +260,13 @@ export function inferGraph(db, question) {
             };
         }
     }
-    // Consultas a propriedades explícitas importadas, sem exigir uma pergunta
-    // literal em knowledge. Só responde quando existe relação no grafo.
+    // Consulta propriedades diretamente nas relações do grafo.
     const flagColors = raw.match(/^(?:(?:qual|quais) (?:e |sao )?(?:a |as )?(?:cor|cores) (?:da |de )?bandeira (?:de |do |da )?|(?:de |do |da )?que (?:cor|cores) (?:e |sao )?(?:a |as )?bandeira (?:de |do |da )?)(.+)$/);
     if (flagColors) {
         const entity = clean(flagColors[1]);
         const subject = `bandeira_de_${entity}`;
         const colors = (bySubject.get(subject) || []).filter(edge => edge.predicate === 'possui');
-        // Limitar esta pergunta ao atributo de cores; não usar outras
-        // propriedades da bandeira como se fossem cores.
+        // Considera apenas as cores, sem misturar outras propriedades da bandeira.
         const validColors = new Set(['verde','amarelo','azul','branco','vermelho','preto','rosa','laranja','roxo','cinza','marrom']);
         const found = colors.filter(edge => validColors.has(edge.object));
         if (found.length) {
@@ -303,9 +294,8 @@ export function inferGraph(db, question) {
         const best = direct[0];
         const category = pretty(best.path.at(-1).object);
         const scoreInfo = scorePath(best.path);
-        // Propriedades específicas do sujeito vêm antes das propriedades herdadas.
-        // Só herdamos características estruturais de classes; características típicas
-        // (cor, dieta, voo etc.) NÃO são universalizadas por herança.
+        // Propriedades específicas precedem as herdadas. Só características estruturais
+        // passam de uma classe para seus membros; cor, dieta e voo podem variar.
         const human = value => pretty(value).replace(/\s+/g, ' ').trim();
         const properties = [];
         for (const relation of bySubject.get(subject) || []) {
@@ -315,15 +305,13 @@ export function inferGraph(db, question) {
             if (relation.predicate === 'localizado_em') properties.push({edge:relation, text:`é encontrado em ${human(relation.object)}`});
         }
         // Ex.: ave -> possui -> penas é estrutural e pode ser herdada.
-        // Não afirmamos que aves em geral voam ou possuem uma única cor.
         for (const relation of bySubject.get(best.path.at(-1).object) || []) {
             if (relation.predicate === 'possui' && ['penas', 'coluna_vertebral'].includes(relation.object)
                 && !properties.some(item => item.edge.object === relation.object)) {
                 properties.push({edge:relation, text:`possui ${human(relation.object)}`, inherited:true});
             }
         }
-        // Lotes distintos podem registrar o mesmo conceito em formas equivalentes.
-        // Evitar repetições como 'coloração rosa e coloração rosada'.
+        // Elimina formas equivalentes, como "coloração rosa" e "coloração rosada".
         const unique=[];
         for (const item of properties) {
             const comparable=normalize(item.text).replace(/\b(?:rosada|rosa)\b/g,'rosa');
@@ -344,7 +332,7 @@ export function inferGraph(db, question) {
     if (match) {
         const subject = clean(match[1]);
         const object = clean(match[2]);
-        // Não herdar características marcadas como típicas; exceções são possíveis.
+        // Características típicas admitem exceções e não são herdadas.
         const options = [...pathsTo(subject,'possui',object),...pathsTo(subject,'tem',object)]
             .sort((a,b)=>(b.score??-1)-(a.score??-1) || a.path.length-b.path.length);
         if (!options.length) return null;

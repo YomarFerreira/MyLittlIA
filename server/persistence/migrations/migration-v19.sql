@@ -1,7 +1,4 @@
--- v19: aliases de conceitos por domínio, isolados das correções globais da v10.
--- Reusa entity_alias da v10 para siglas; novo léxico de CLASSES evita que
--- termos ambíguos como "time" alterem outras interpretações.
--- Aplicação única e INSERT OR IGNORE: não substitui ajustes pessoais.
+-- Aliases por domínio evitam que termos ambíguos, como "time", afetem outras consultas.
 CREATE TABLE IF NOT EXISTS semantic_concept_aliases (
  language TEXT NOT NULL DEFAULT 'pt-BR', domain TEXT NOT NULL DEFAULT 'entity_class',
  phrase TEXT NOT NULL, canonical TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)),

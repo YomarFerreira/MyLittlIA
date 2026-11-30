@@ -15,7 +15,7 @@ try {
   assert.equal(evaluateTeaching('E as maiores cidades de PE por extensão?', '1. Petrolina: 4.561,87 km²\n2. Floresta: 3.644,169 km²').status,'ok');
   assert.equal(evaluateTeaching('Quem inventou a palavra girafotron?','Foi inventada por uma personagem de um conto.').status,'ok');
   assert.throws(()=>saveConversationalTeaching(db,null,'O Amapá fica no Norte do Brasil?','Olá'),/não foi registrada/);
-  // Pendências antigas: inseridas como versões legadas, não removidas pela auditoria.
+  // Registros pendentes em formato legado.
   const oldId='bca789c3-fd08-473f-8559-00550baa7770';
   const reviewId='bca789c3-fd08-473f-8559-00550baa7771';
   db.prepare(`INSERT INTO conversational_teachings(id,question,normalized_question,answer) VALUES (?,?,?,?)`).run(oldId,'O Amapá fica no Norte do Brasil?','o amapa fica no norte do brasil','Olá');

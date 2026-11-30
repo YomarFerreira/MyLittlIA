@@ -1,8 +1,7 @@
 import {hasUnboundReference} from '../conversation/entity-reference.js';
 import { normalize } from '../persistence/database.js';
 
-// Recuperação factual ponderada por relevância lexical; não é atenção Transformer treinada.
-// Evita inventar fatos: somente respostas explícitas registradas em knowledge.
+// Recupera conhecimentos registrados, ponderados por relevância lexical.
 const common = new Set('o a os as um uma de da do das dos e é em no na qual quais que como quem quando onde por para se tem são sobre me voce você diga explique descreva fale'.split(' ').map(normalize));
 const terms = text => normalize(text).split(' ').filter(t => t.length > 1 && !common.has(t));
 const isDefinitionQuestion = question => /^(?:o que (?:e|eh)|quem (?:e|eh)|defina|explique o que (?:e|eh))\b/.test(normalize(question));

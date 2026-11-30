@@ -1,7 +1,6 @@
 import {normalize} from '../persistence/database.js';
 
-// Valida se a evidência recuperada atende ao plano; não verifica a verdade
-// fora das fontes disponíveis e não infere fatos ausentes do banco.
+// Verifica se a evidência recuperada atende ao plano da consulta.
 export function validatePlannedAnswer(plan, candidate) {
   if (!candidate || !plan) return {ok:false,reason:'Plano ou resposta ausente'};
   if (plan.operation==='statistics') {

@@ -1,4 +1,4 @@
--- Atualiza apenas o texto padrão anterior; preserva personalizações.
+-- Atualiza apenas o texto padrão e preserva personalizações.
 UPDATE conversational_templates
 SET template_text='{sound_description}. Esse som pode ser representado por “{representations}”.'
 WHERE language='pt-BR' AND template_key='property-sound-description'

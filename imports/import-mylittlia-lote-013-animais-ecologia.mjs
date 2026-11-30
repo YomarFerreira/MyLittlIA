@@ -1,6 +1,5 @@
 /** MylittlIA Lote 013 — catálogo introdutório de animais.
  * --dry-run: valida sem escrever. --apply: insere apenas relações ausentes.
- * Campos dependentes de espécie/população/fonte são omitidos em vez de inventados.
  */
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';

@@ -1,5 +1,4 @@
--- v23: catálogo extensível de métricas para rankings; não altera fatos existentes.
--- Uma métrica pode possuir mais de uma série/fonte. O motor NÃO as mistura.
+-- Catálogo de métricas para rankings; cada métrica pode ter várias séries ou fontes.
 CREATE TABLE IF NOT EXISTS ranking_metrics (
   metric TEXT PRIMARY KEY,
   label TEXT NOT NULL,
@@ -57,7 +56,7 @@ INSERT OR IGNORE INTO ranking_metric_units VALUES
  ('receita','R$ milhões'),('patrimonio','R$ milhões'),
  ('titulos','titulos'),('velocidade','kmh'),('pib','BRL_billions');
 
--- Rótulos de UFs do catálogo IBGE já conhecido, sem reescrever nomes personalizados.
+-- Rótulos das UFs do catálogo do IBGE.
 INSERT OR IGNORE INTO entity_labels(entity,display_name,source_import) VALUES
  ('acre','Acre','v23-geo-labels'),
  ('alagoas','Alagoas','v23-geo-labels'),

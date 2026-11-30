@@ -1,4 +1,4 @@
--- Stable entity identities, explicit aliases and auditable reconciliation.
+-- Identidades estáveis, aliases e auditoria da reconciliação.
 CREATE TABLE entity_identities (
  entity_id TEXT PRIMARY KEY,
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -20,7 +20,7 @@ CREATE TABLE entity_resolution_audit (
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 INSERT OR IGNORE INTO entity_identities(entity_id) SELECT DISTINCT subject FROM knowledge_relations;
--- Only aliases supported by the geographic classification or existing lexicon.
+-- Aliases baseados na classificação geográfica ou no léxico existente.
 INSERT OR IGNORE INTO entity_aliases(alias,canonical_id,origin)
  SELECT 'estado_de_'||subject,subject,'geographic-classification'
  FROM knowledge_relations WHERE predicate='e_um' AND object IN ('estado_brasileiro','unidade_federativa_brasileira');
@@ -43,7 +43,7 @@ INSERT INTO entity_resolution_audit(relation_id,original_subject,original_object
 UPDATE knowledge_relations SET
  subject=coalesce((SELECT canonical_id FROM entity_aliases WHERE alias=subject),subject),
  object=CASE WHEN predicate IN ('localizado_em','fica_em','municipio_de','pertence_a','tem_capital','cidade_sede','tem_bandeira') THEN coalesce((SELECT canonical_id FROM entity_aliases WHERE alias=object),object) ELSE object END;
--- Direct SQL importers use the same identity map as the application.
+-- Importações diretas por SQL usam o mesmo mapa de identidades da aplicação.
 CREATE TRIGGER canonical_relation_insert AFTER INSERT ON knowledge_relations
  WHEN EXISTS (SELECT 1 FROM entity_aliases WHERE alias=NEW.subject OR (alias=NEW.object AND NEW.predicate IN ('localizado_em','fica_em','municipio_de','pertence_a','tem_capital','cidade_sede','tem_bandeira')))
  BEGIN
@@ -69,7 +69,7 @@ CREATE VIEW entity_resolution_conflicts AS
  FROM knowledge_relations
  WHERE predicate IN ('tem_capital','fundado_em','numero_patas_tipico')
  GROUP BY subject,predicate HAVING count(DISTINCT object)>1;
--- A state and its flag are distinct entities linked explicitly.
+-- O estado e sua bandeira são entidades distintas, ligadas por uma relação.
 INSERT OR IGNORE INTO knowledge_relations(id,subject,predicate,object,source_type)
  SELECT 'identity-flag:'||f.entity_id,p.entity_id,'tem_bandeira',f.entity_id,'legacy'
  FROM entity_identities f JOIN entity_identities p ON f.entity_id='bandeira_de_'||p.entity_id

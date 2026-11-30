@@ -1,5 +1,4 @@
--- v10: dados de linguagem e corpus no SQLite, aplicação única.
--- Algoritmos continuam no JS; itens abaixo são dados editáveis, não modelos de decisão.
+-- Dados de linguagem e corpus.
 CREATE TABLE IF NOT EXISTS semantic_terms (
  language TEXT NOT NULL DEFAULT 'pt-BR', kind TEXT NOT NULL CHECK(kind IN ('lexical','entity_alias')),
  phrase TEXT NOT NULL, canonical TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),

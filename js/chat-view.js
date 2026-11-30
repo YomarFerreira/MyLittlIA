@@ -1,4 +1,3 @@
-// Apresentação pura: a memória e a ordem cronológica no SQLite não são modificadas.
 export const normalizeChatOrder = value => value === 'oldest' ? 'oldest' : 'newest';
 export function groupChatTurns(messages) {
   const turns=[];
@@ -18,7 +17,7 @@ export function parseChatTimestamp(value) {
   if (value instanceof Date) return value;
   if (typeof value === 'number') return new Date(value);
   if (typeof value !== 'string' || !value.trim()) return null;
-  // Legado SQLite (segundos UTC) e novas datas ISO com milissegundos.
+  // Aceita datas do SQLite (segundos UTC) e datas ISO com milissegundos.
   const iso=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)
     ? value.replace(' ','T')+'Z' : value;
   const date=new Date(iso);
@@ -32,8 +31,7 @@ export function formatChatTimestamp(value, locale='pt-BR', timeZone=undefined) {
 }
 
 
-// v0.30.11 — Apresentação das interações em cartões, no estilo pergunta + resposta.
-// Não altera as mensagens ou sua ordem persistida no SQLite; usa textContent por segurança.
+// Apresenta cada interação em um cartão; textContent evita interpretar HTML.
 export function createChatTurnElement(turn, doc = globalThis.document) {
   const card = doc.createElement('article');
   card.className = 'chat-turn';

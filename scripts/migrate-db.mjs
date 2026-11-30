@@ -1,4 +1,4 @@
-/** Aplica migrations existentes sem recriar dados. Não treina nenhum modelo. */
+/** Aplica as migrations pendentes. */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { openDatabase } from '../server/persistence/database.js';

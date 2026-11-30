@@ -1,5 +1,4 @@
--- v22: fatos com propriedade tipada, fonte, período e competição.
--- Não transforma estimativas em valores permanentes sem data; não altera relações antigas.
+-- Fatos com propriedade tipada, fonte, período e competição.
 CREATE TABLE IF NOT EXISTS entity_facts (
   id TEXT PRIMARY KEY,
   entity TEXT NOT NULL,

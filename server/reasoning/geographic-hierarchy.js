@@ -1,10 +1,8 @@
 /**
- * Percurso geográfico por evidência. Não grava fatos derivados no SQLite.
- * Usa somente relações aprovadas; identifica a pertença de UFs brasileiras ao
- * Brasil pela classe explícita `unidade_federativa_brasileira`/`estado_brasileiro`.
- *
- * A transitividade é restrita à navegação territorial: propriedades de uma
- * entidade (cores, títulos, faturamento...) nunca são herdadas do lugar.
+ * Percorre as relações geográficas aprovadas. As classes
+ * `unidade_federativa_brasileira` e `estado_brasileiro` ligam a UF ao Brasil.
+ * A transitividade é só territorial: cores, títulos e outras propriedades
+ * não são herdados do lugar.
  */
 import {normalize} from '../persistence/database.js';
 
@@ -28,8 +26,7 @@ export function buildGeographicIndex(db) {
       parents.get(subject).push({place:object,evidence:row});
     }
   }
-  // A classe brasileira já contém a informação de país. Criamos uma aresta
-  // virtual apenas durante a consulta, sem duplicar nem reescrever a base.
+  // A classe brasileira já indica o país; a aresta virtual existe só durante a consulta.
   for(const [uf, evidence] of brazilianUFs) {
     if(!parents.has(uf)) parents.set(uf, []);
     parents.get(uf).push({place:'brasil',evidence,derived:true});
@@ -37,7 +34,7 @@ export function buildGeographicIndex(db) {
   return {parents,brazilianUFs};
 }
 
-/** Caminho de provas (até seis níveis), sem criar relações novas. */
+/** Busca o caminho de relações, limitado a seis níveis. */
 export function geographicalPath(index,subject,target,maxDepth=6) {
   const from=id(subject), to=id(target);
   if(!from || !to || from===to) return null;

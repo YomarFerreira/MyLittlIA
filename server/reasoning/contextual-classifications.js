@@ -5,7 +5,7 @@ const animalGroups=new Set(['anfibio','mamifero','inseto','herbivoro','peixe','m
 const readable=s=>String(s).replaceAll('_',' ');
 const present=s=>readable(s).replace(/\b\w/g,c=>c.toUpperCase());
 
-/** Contexto serve para resolver a referência "nesses grupos", nunca para criar fatos. */
+/** Usa o contexto para resolver referências como "nesses grupos". */
 export function contextualClassificationAnswer(db,input,history=[]) {
   const q=normalize(input);
   const explicit=/\b(?:grupo|grupos|classifica|classificacao|categoria|categorias|encaixa|pertence|tipo de animal)\b/.test(q);

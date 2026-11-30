@@ -1,4 +1,4 @@
--- Explicações de linguagem, separadas dos fatos sobre entidades.
+-- Explicações dos termos usados nas respostas.
 INSERT OR IGNORE INTO conversational_templates(language,template_key,template_text) VALUES
 ('pt-BR','wording:normalmente','“{word}” indica uma característica típica; não afirma que cada indivíduo foi observado. A expressão, por si só, não comprova que existam exceções.'),
 ('pt-BR','wording:tipico','“{word}” descreve uma característica representativa, não a verificação de cada caso individual.'),

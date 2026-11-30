@@ -45,10 +45,10 @@ try {
   assert.match(r.reply,/Perguntei/i);
   assert.match(r.reply,/população/i);
   assert.equal(getSemanticState(db,id).entity,'rio de janeiro');
-  // Isolated criteria are consumed only with an active ranking context.
+  // Critérios isolados só são usados quando há um ranking ativo.
   const unrelated=send(null,'Extensão');
   assert.ok(unrelated.result.interpretation.parser!=='semantic-core-v1');
-  // No knowledge is wrongly registered during the above exchange.
+  // A conversa anterior não deve registrar conhecimentos.
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM conversational_teachings').get().n,0);
   console.log('PASS: v0.28.1 contexto após Extensão/População, mudança de estado e explicação');
 } finally { db.close(); rmSync(folder,{recursive:true,force:true}); }

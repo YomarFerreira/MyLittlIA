@@ -1,5 +1,4 @@
-// Classificador neural didático: regressão softmax treinada por gradiente descendente.
-// Aprende a classificar INTENÇÕES, não gera linguagem nem substitui fatos cadastrados.
+// Classificador de intenções: regressão softmax treinada por gradiente descendente.
 const seedExamples = [
  ['o que o gato bebe','bebida'],['o que o cachorro bebe','bebida'],['qual bebida o gato toma','bebida'],['gato bebe o que','bebida'],['o que um cachorro bebe','bebida'],
  ['o que o gato come','comida'],['o que o cachorro come','comida'],['qual comida o gato come','comida'],['cachorro come o que','comida'],

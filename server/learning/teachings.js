@@ -11,7 +11,7 @@ export function listConversationalTeachings(db) {
         ORDER BY created_at DESC,rowid DESC LIMIT 200`).all().map(item=>({ ...item, audit: evaluateTeaching(item.question,item.answer), facts:extractTeachingFacts(item.answer,db) }));
 }
 
-// Auditoria sob demanda de dados antigos — somente leitura, sem exclusões automáticas.
+// Audita os ensinamentos armazenados, sem alterar registros.
 export function auditPendingTeachings(db) {
     const rows=db.prepare("SELECT id,question,answer,created_at FROM conversational_teachings WHERE status='pending' ORDER BY rowid DESC").all();
     const items=rows.map(row=>({...row,audit:evaluateTeaching(row.question,row.answer)}));
@@ -26,7 +26,7 @@ export function findPendingTeaching(db, question) {
     const exact = db.prepare(`SELECT id,question,answer FROM conversational_teachings
         WHERE status='pending' AND normalized_question=? ORDER BY rowid DESC LIMIT 1`).get(normalized);
     if (exact && evaluateTeaching(exact.question,exact.answer).status!=='blocked') return exact;
-    // Similaridade conservadora: nenhuma sugestão se a correspondência for apenas o assunto.
+    // Só sugere correspondências que tenham mais em comum do que o assunto.
     const stop = new Set(['qual','quais','que','como','onde','quando','porque','por','que','o','a','os','as','um','uma','de','da','do','das','dos','e','ser','tem','sao','sobre']);
     const terms = value => new Set(normalize(value).split(' ').filter(t => t.length > 2 && !stop.has(t)));
     const original = terms(question);

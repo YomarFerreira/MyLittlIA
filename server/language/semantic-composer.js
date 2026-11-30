@@ -5,8 +5,7 @@ const normalized = value => readable(value).toLocaleLowerCase('pt-BR').normalize
 const joinNatural = items => items.length < 2 ? (items[0] ?? '') : `${items.slice(0,-1).join(', ')} e ${items.at(-1)}`;
 const variables = (text, values) => String(text).replace(/\{([a-z_]+)\}/g, (_, key) => values[key] ?? '');
 
-// O SQL contém as regras de expressão; este módulo apenas coordena seleção,
-// flexão numérica elementar, deduplicação e preenchimento de variáveis.
+// Coordena seleção, flexão numérica, deduplicação e preenchimento dos templates.
 export function composePropertyAnswer(db, definition, subject, rows) {
   if (!rows.length) return null;
   const phrases = db.prepare('SELECT predicate, template_text FROM semantic_predicate_phrases WHERE language=? AND active=1 AND property=?').all('pt-BR',definition.id);
@@ -39,10 +38,9 @@ export function composePropertyAnswer(db, definition, subject, rows) {
   }
   if (!clauses.length) return null;
   const combined=joinNatural(clauses);
-  // Templates históricos de bebida já contêm o verbo 'bebe'; não o duplicar.
+  // Alguns templates de bebida já contêm o verbo 'bebe'.
   const presentedValues=definition.id==='drink' ? joinNatural(sources.map(row=>readable(row.object))) : combined;
-  // Mantém templates já personalizados nas categorias anteriores; características
-  // usam a frase completa composta a partir de predicados.
+  // Características usam a frase completa composta a partir dos predicados.
   const entity=readable(subject);
   const capitalizedEntity=entity.charAt(0).toUpperCase()+entity.slice(1);
   const soundRows=sources.filter(row=>row.predicate!=='onomatopeia');

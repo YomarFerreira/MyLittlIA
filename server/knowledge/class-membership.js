@@ -1,9 +1,7 @@
 import { normalize } from '../persistence/database.js';
 import { readableName } from '../language/proper-names.js';
 
-/** Perguntas factuais sobre classificação usam somente relações do SQLite.
- * Não presume que uma classe exclua outra; ausência não implica negação.
- */
+/** Resolve classificações pelas relações; a ausência de uma relação não implica negação. */
 export function resolveClassMembership(db, text) {
   const q=normalize(text).replace(/^(?:entao\s*,?\s*)/, '').replace(/[?.!]\s*$/, '').trim();
   const m=q.match(/^(?:(?:o|a)\s+)?([a-z][a-z0-9 ]{1,60}?)\s+(?:e|eh|seria|pode ser)\s+(?:(?:um|uma)\s+)?(herbivor[oa]|carnivor[oa]|onivor[oa]|mamifer[oa]|ave|reptil|peixe|bovino)$/);

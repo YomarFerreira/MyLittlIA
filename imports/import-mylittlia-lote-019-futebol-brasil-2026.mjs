@@ -1,6 +1,5 @@
 /** Lote 019 — importação idempotente, fonte e ano obrigatórios.
- *  Instalar junto à versão 0.30.13. Rodar --dry-run antes de --apply.
- *  Não substitui a pasta data/ e não reimporta os lotes 017/018.
+ *  Execute com --dry-run antes de usar --apply.
  */
 import {readFileSync,existsSync} from 'node:fs';
 import {dirname,join} from 'node:path';
@@ -74,7 +73,7 @@ try {
   }
   if(mode==='apply')for(const [property,words] of Object.entries(aliases))for(const word of words)aliasCount+=Number(aliasInsert.run(property,canonical(word)).changes);
   if(mode==='apply')for(const [entity,name] of Object.entries(data.entity_labels||{}))labelInsert.run(canonical(entity),name,'lote-019');
-  // Para enriquecer a cadeia geográfica, adicionamos apenas vínculos positivos (sem UPDATE ou DELETE).
+  // Adiciona vínculos para completar a hierarquia geográfica.
   for(const r of data.geographic_relations){
    const subject=canonical(r.subject),object=canonical(r.object);
    let saved=linkLookup.get(subject,'localizado_em',object);
@@ -84,7 +83,7 @@ try {
    if(mode==='apply'&&saved)prov+=Number(insertProvenance.run(saved.id,r.source_url,2026,'Lote 019, referência de município sede e unidade federativa.').changes);
   }
   if(mode==='apply'){
-   // Não criar clubes duplicados. O Santa Cruz e o Náutico já vieram do 017; novos clubes somente se ausentes.
+   // Reutiliza os clubes já cadastrados e inclui apenas os ausentes.
    const newClubLookup=db.prepare("SELECT id FROM knowledge_relations WHERE subject=? AND predicate='e_um' AND object='clube_de_futebol'");
    for(const club of ['guarani','figueirense','paysandu','santa_cruz']) {
     if(!newClubLookup.get(club))createRelation(db,{subject:club,predicate:'e_um',object:'clube_de_futebol',source_type:'imported'});

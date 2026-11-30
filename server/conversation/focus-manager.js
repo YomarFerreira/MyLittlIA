@@ -82,7 +82,7 @@ function clarification(answer,frame) {
 export function getConversationFocus(db,id) {
  const state=getSemanticState(db,id);if(!state)return null;
  if(Object.hasOwn(state,'focus'))return state.focus;
- // Upgrade an existing conversation's structured state without searching old topics.
+ // Atualiza o estado estruturado de conversas existentes.
  if(!['comparison','ranking','lookup','relational-query','definition'].includes(state.operation))return null;
  const messages=db.prepare('SELECT role,content FROM conversation_messages WHERE conversation_id=? ORDER BY rowid DESC LIMIT 2').all(id);
  const last=messages.find(row=>row.role==='user')?.content??'';
@@ -184,7 +184,7 @@ export function prepareFocus(db,text,id) {
   else if(changes.includes('property')){frame.operation='lookup';frame.entity=target;frame.entityClass=null;frame.template=null;changes.push('entity','operation');}
   else if(target!==frame.entityClass)return clarification(`O que você gostaria de saber sobre ${readableName(target,db)}? Quer compará-la com o grupo anterior ou consultar uma propriedade?`,previous);
  }
- // Complete new questions establish their own focus, not a patch to the previous one.
+ // Perguntas completas definem um novo foco em vez de alterar o anterior.
  if(question(q)&&!choice&&!sameRankingClass)return null;
  if(!changes.length) {
   if(/^(?:somente|apenas|so)\b/.test(q))return clarification('Identifiquei uma restrição, mas ainda não consigo aplicá-la com segurança ao conjunto atual. Pode indicar a entidade, propriedade ou quantidade que deseja alterar?',previous);

@@ -18,7 +18,7 @@ try {
  const insert=db.prepare(`INSERT INTO entity_facts(id,entity,property,value,numeric_value,unit,reference_year,season,competition,source_url,source_note,origin_import) VALUES(?,?,?,?,?,?,?,?,?,?,?,'test')`);
  let i=0;
  for(const f of data.facts.filter(f=>loc.some(([id])=>id===f.entity)))insert.run(String(++i),f.entity,f.property,f.value,f.numeric_value,f.unit,f.reference_year,f.season,f.competition,f.source_url,f.note);
- // Dados antigos continuam no banco; não podem contaminar o Datafolha 2026.
+ // Registros antigos não devem ser misturados ao Datafolha 2026.
  insert.run('old','flamengo','torcida_percentual_atlasintel','20.6',20.6,'percent',2025,null,null,'https://example.org/atlas','Atlas 2025');
  const fake=(entity,property,n,year,source='https://example.org/test')=>insert.run(String(++i),entity,property,String(n),n,'kmh',year,null,null,source,'test');
  let result=sendChatMessage(db,{text:'Quais os 3 maiores clubes do Brasil?'});
@@ -50,12 +50,12 @@ try {
  result=comparativeRankingAnswer(db,'Quais os 2 animais mais rápidos?');
  assert.equal(result.kind,'comparative-ranking');assert.match(result.answer,/Guepardo — 110 km\/h/);assert.match(result.answer,/Leopardo — 65 km\/h/);
  assert.doesNotMatch(result.answer,/Tartaruga —/);
- // Valores não comparáveis não geram ranking inventado.
+ // Valores não comparáveis não formam um ranking.
  for(const state of ['pernambuco','rio_de_janeiro'])fake(state,'pib_bilhoes_brl',state==='pernambuco'?1:2,2024);
  // Estadual não deve misturar automaticamente municípios sem indicação de classe.
  result=comparativeRankingAnswer(db,'Quais os 2 estados com maior PIB?');
  assert.ok(result===null || ['comparative-ranking','comparative-ranking-data-gap'].includes(result.kind));
- // Mesmo com muitas entidades, uma consulta de listagem não deve despejar todos os nomes.
+ // Uma listagem extensa não deve exibir todos os nomes.
  for(let n=0;n<20;n++){
   const entity=`clube_teste_${n}`;
   createRelation(db,{subject:entity,predicate:'e_um',object:'clube_de_futebol',source_type:'imported'});
@@ -66,6 +66,6 @@ try {
  assert.match(result.reply,/Alguns exemplos|apenas uma amostra/i);
  assert.ok(result.reply.length<650);
  assert.ok(result.result.interpretation.listedCount>=20);
- // A fonte e o período saem do SQLite; nada de gerar números aleatórios.
+ // A fonte e o período vêm do SQLite.
  console.log('v0.30.14: comparações, limites, fonte/período, contexto, filtros territoriais e outros domínios OK');
 }finally{db.close();rmSync(dir,{recursive:true,force:true});}

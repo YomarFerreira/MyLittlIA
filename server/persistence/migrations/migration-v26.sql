@@ -1,4 +1,4 @@
--- Domínio implícito de métricas, sem cadastrar respostas ou alterar fatos.
+-- Domínio implícito das métricas.
 CREATE TABLE ranking_metric_classes (
  metric TEXT NOT NULL REFERENCES ranking_metrics(metric),
  canonical_class TEXT NOT NULL,

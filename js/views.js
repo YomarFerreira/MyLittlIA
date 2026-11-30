@@ -1,5 +1,4 @@
-// v0.17 — Alterna entre conversar e ensinar sem destruir componentes existentes.
-// A mudança de tela preserva o estado, o histórico e os controles já inicializados.
+// Alterna as telas sem recriar os componentes, preservando estado e histórico.
 const main = document.querySelector('main.shell');
 const sections = Array.from(main.children).filter(element => element.tagName === 'SECTION');
 const trainingIds = new Set(['knowledge-panel','relations-panel','training-panel','generative-lab']);
@@ -82,7 +81,6 @@ pendingReviewButton.addEventListener('click', () => {
   window.dispatchEvent(new Event('mylittlia:open-pending-review'));
 });
 
-// Atalhos de consulta agora aparecem no alto da área de ensino.
 const knowledgePanel = document.getElementById('knowledge-panel');
 const labPanel = document.getElementById('generative-lab');
 const shortcuts = document.createElement('div');

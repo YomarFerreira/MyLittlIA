@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { normalize } from '../persistence/database.js';
 
 // Apenas linhas completas no formato pergunta/resposta entram no acervo.
-// O texto generativo livre permanece registrado no historico, sem ser interpretado como fatos.
 export function parseNeuralExamples(text) {
     const rows = [];
     for (const line of String(text).split(/\r?\n/)) {
@@ -42,8 +41,7 @@ export function listNeuralExamples(db) {
       ORDER BY e.id`).all();
 }
 
-// Entrada explicita para conhecimento factual, preservando conhecimento existente.
-// Insercao e seletiva e nunca modifica registros existentes.
+// Inclui conhecimento factual sem modificar os registros existentes.
 export function incorporateNeuralExamples(db, ids) {
     if (!Array.isArray(ids) || ids.length > 5000 || ids.some(x=>!Number.isSafeInteger(x)||x<1))
         throw Object.assign(new Error('Seleção de exemplos inválida.'),{status:400});

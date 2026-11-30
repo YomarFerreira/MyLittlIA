@@ -27,7 +27,7 @@ try {
  r=ask(id,'E as cores?');assert.match(r.reply,/preto/i);assert.equal(getConversationFocus(db,id).entity,'cachorro');
  r=ask(id,'Quantas patas ele tem?');assert.match(r.reply,/4|quatro/i);assert.equal(getConversationFocus(db,id).entity,'cachorro');
  r=ask(id,'Isso é confiável?');assert.equal(r.result.kind,'dialogue-focus-explanation');
- // Identical slot changes apply to municipal rankings.
+ // As mesmas alterações de foco se aplicam aos rankings municipais.
  for(let i=1;i<=6;i++){add('cidade_'+i,'localizado_em','pernambuco');add('cidade_'+i,'area_km2',String(i*100));add('cidade_'+i,'populacao_habitantes',String(i*1000));}
  r=ask(null,'Qual a maior cidade de Pernambuco por extensão?');id=r.conversationId;
  r=ask(id,'mostre cinco');assert.equal(r.result.interpretation.ranking.length,5);assert.equal(getConversationFocus(db,id).limit,5);

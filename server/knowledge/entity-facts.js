@@ -1,6 +1,6 @@
-/** Leitor genérico de fatos tipados com procedência.
- *  Os nomes de propriedades e suas equivalências vêm do SQLite (v22).
- *  Fatos de épocas distintas nunca são fundidos como se fossem um registro atual.
+/**
+ * Consulta fatos tipados com procedência. Propriedades e aliases vêm do SQLite,
+ * e registros de períodos diferentes permanecem separados.
  */
 import {normalize} from '../persistence/database.js';
 import {buildGeographicIndex,geographicalPath} from '../reasoning/geographic-hierarchy.js';
@@ -43,7 +43,7 @@ export function entityFactAnswer(db,input) {
  if(/\batlasintel\b/.test(q) && mentioned.some(r=>r.property==='torcida_percentual_atlasintel'))selected='torcida_percentual_atlasintel';
  if(selected==='titulo_temporada' && /\b(?:quais|quantos)\s+(?:os\s+)?titulos/.test(q))selected='quantidade_titulos';
  const titleQuery=selected==='quantidade_titulos'||selected==='titulo_temporada';
- // Uma intenção de título deve consultar conjuntamente conquistas históricas e datas conhecidas.
+ // Perguntas sobre títulos combinam conquistas históricas e datas conhecidas.
  const wanted=titleQuery?['quantidade_titulos','titulo_temporada']:[selected];
  const index=buildGeographicIndex(db);
  const clubCategory=/\b(?:clubes?|times?|equipes?)\b/.test(q);
@@ -55,7 +55,7 @@ export function entityFactAnswer(db,input) {
  const y=(q.match(/\b(?:19|20)\d{2}\b/)||[])[0];
  let scoped=facts;
  if(y && (selected==='participacao'||selected==='titulo_temporada'))scoped=scoped.filter(r=>String(r.season||r.reference_year)===y);
- // Ex.: 'participou da Copa do Brasil?' => não responder sobre qualquer outra competição.
+ // Restringe a resposta à competição mencionada na pergunta.
  if(selected==='participacao'||titleQuery) {
   const competitionNames=[...new Set(facts.map(r=>r.competition).filter(Boolean))];
   const matches=competitionNames.filter(c=>{
@@ -91,7 +91,7 @@ export function entityFactAnswer(db,input) {
   return result(answer,group,selected);
  }
  const entities=[...new Set(facts.map(r=>r.entity))].sort((a,b)=>norm(b).length-norm(a).length);
- // Protege 'são paulo' contra conflito de município/clube quando for pergunta por estado.
+ // Em perguntas sobre o estado, evita confundir São Paulo com o município ou o clube.
  const entity=entities.find(c=>appears(q,c)||({sao_paulo_sp:'sao paulo',santos_fc:'santos',
   fluminense_rj:'fluminense',botafogo_rj:'botafogo',bahia_ba:'bahia',vitoria_ba:'vitoria',
   fortaleza_ce:'fortaleza',ceara_ce:'ceara',atletico_mineiro:'atletico mg',

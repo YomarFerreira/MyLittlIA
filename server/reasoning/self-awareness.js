@@ -11,8 +11,6 @@ export function selfAwarenessAnswer(db, text, version='0.26.0', now=new Date()) 
   if (/\b(?:que horas sao|qual e a hora|hora atual|me diga as horas|que horas temos)\b/.test(q)) return fromDb('clock',{time:fmt(now,{hour:'2-digit',minute:'2-digit',hour12:false}),timezone:process.env.MYLITTLIA_TIMEZONE||'America/Recife'});
   if (/\b(?:que dia e hoje|qual e a data|data atual|data de hoje|em que dia estamos|hoje e que dia)\b/.test(q)) return fromDb('date',{date:fmt(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'})});
   if (/\b(?:qual (?:e )?(?:sua|a sua|tua) versao|em que versao voce esta|qual a versao do aplicativo|voce esta em qual versao)\b/.test(q)) return fromDb('version',{version});
-  // Perguntas sobre a própria aplicação não dependem de perguntas/respostas cadastradas.
-  // O histórico de criação não é inferível a partir da data atual ou da versão do pacote.
   if (/\b(?:quando (?:voce|vc|a mylittlia) (?:foi|era) criad[ao]|(?:em )?que (?:dia|data|ano) (?:voce|vc|a mylittlia) (?:foi|era) criad[ao]|quem (?:te|a) criou|por quem (?:voce|vc|a mylittlia) (?:foi|era) criad[ao]|quem e (?:seu|o seu) criador|quando (?:foi|comecou) (?:o seu|seu) desenvolvimento)\b/.test(q))
     return fromDb('origin-unverified');
   if (/\b(?:(?:o que|que) (?:voce|vc|a mylittlia) (?:faz|consegue fazer|sabe fazer)|(?:para que|pra que) (?:voce|vc|a mylittlia) (?:serve|foi criada)|qual (?:e )?(?:a sua|sua) (?:funcao|finalidade|utilidade|objetivo)|o que faz a mylittlia)\b/.test(q))

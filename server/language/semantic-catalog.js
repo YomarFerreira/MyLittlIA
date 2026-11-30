@@ -1,4 +1,4 @@
-/** Conteúdo linguístico configurável no SQLite. Algoritmos permanecem em JS. */
+/** Conteúdo linguístico configurado no SQLite. */
 import { normalize } from '../persistence/database.js';
 export const language='pt-BR';
 export function getLexicon(db,kind='lexical') {

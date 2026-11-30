@@ -1,4 +1,4 @@
-// Tokenizador didático: palavras, números e pontuação. Não é BPE/WordPiece.
+// Separa o texto em palavras, números e pontuação.
 export function tokenize(text) {
   return text.normalize('NFC').match(/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|\p{N}+(?:[.,]\p{N}+)*|[^\s]/gu) ?? [];
 }

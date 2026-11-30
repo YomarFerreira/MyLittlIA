@@ -1,6 +1,5 @@
 /** Lote 016: sons dos animais como conceitos consultáveis no grafo.
  * Onomatopeias são aproximações em português, não gravações ou medições acústicas.
- * Mesmo arquivo para --dry-run e --apply; nunca altera pesos existentes.
  */
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';

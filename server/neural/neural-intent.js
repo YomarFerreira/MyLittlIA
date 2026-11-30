@@ -1,7 +1,6 @@
 import { trainingSamples } from '../language/semantic-catalog.js';
 // Rede neural pequena, treinada do zero, para roteamento de intenções.
 // Features são n-gramas de caracteres; duas camadas densas treinadas por SGD.
-// Não é uma LLM nem verifica a verdade de uma afirmação.
 import { normalize } from '../persistence/database.js';
 
 const LABELS=['greeting','temporal','location','knowledge','teaching','other'];
@@ -17,7 +16,7 @@ const cached=new WeakMap();
 export function loadIntentModel(db){if(cached.has(db))return cached.get(db);let row=db.prepare('SELECT weights FROM neural_intent_models WHERE id=1').get();if(!row){const model=trainIntentModel({db});db.prepare('INSERT OR IGNORE INTO neural_intent_models(id,version,weights,trained_at) VALUES (1,?,?,CURRENT_TIMESTAMP)').run('scratch-v2-db',JSON.stringify(model));row=db.prepare('SELECT weights FROM neural_intent_models WHERE id=1').get();}const model=JSON.parse(row.weights);cached.set(db,model);return model;}
 export function classifyIntent(db,text){const {probs}=forward(loadIntentModel(db),features(text));const ranked=LABELS.map((label,i)=>({label,score:Number(probs[i].toFixed(5))})).sort((a,b)=>b.score-a.score);return {label:ranked[0].label,confidence:ranked[0].score,candidates:ranked.slice(0,3),trainedFromScratch:true,model:db.prepare('SELECT version FROM neural_intent_models WHERE id=1').get()?.version||'scratch-v2-db',reliable:ranked[0].score>=.70};}
 
-/** Retreinamento explícito: alterações nos exemplos não mudam pesos sem esta ação. */
+/** Retreina os pesos; alterar os exemplos, por si só, não atualiza o modelo. */
 export function retrainIntentModel(db,{epochs=100,rate=.18}={}) {
   const model=trainIntentModel({db,epochs,rate});
   const count=trainingSamples(db).length;

@@ -1,5 +1,4 @@
-// Pequeno modelo neural autoregressivo de caracteres com contexto de 2 posições.
-// IMPORTANTE: modelo didático treinado do zero; NÃO é um Transformer nem uma LLM.
+// Modelo autorregressivo de caracteres com contexto de 2 posições.
 // O treinamento ajusta embeddings e projeção linear por gradiente descendente.
 import {readNeuralModel,importLegacyNeuralModel,saveNeuralTraining} from '../persistence/neural-storage.js';
 
@@ -11,7 +10,7 @@ const indexOfChar = Object.fromEntries(ALPHABET.map((c, i) => [c, i]));
 const clean = (text) => String(text).toLocaleLowerCase('pt-BR').normalize('NFC').replace(/[^ a-záàâãéêíóôõúüç0-9,.?!:;()\n-]/g, ' ').slice(0, 8000);
 const idsOf = text => [...clean(text)].map(c => indexOfChar[c] ?? UNKNOWN);
 const initModel = () => {
-    // Seed fixa: reproduzível, sem dependência de bibliotecas externas.
+    // A seed fixa torna o resultado reproduzível.
     let seed = 1879;
     const rnd = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
     return {

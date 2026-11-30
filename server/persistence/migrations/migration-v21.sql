@@ -1,6 +1,4 @@
--- v21: templates nacionais para inferência geográfica multi-hop.
--- Apenas apresenta conclusões obtidas a partir de relações aprovadas.
--- Não modifica nenhuma relação, peso ou treinamento anterior.
+-- Templates nacionais para inferência geográfica em vários níveis.
 INSERT OR IGNORE INTO conversational_templates(language,template_key,template_text) VALUES
  ('pt-BR','graph-clubs-country','No Brasil, conheço estes clubes de futebol: {entities}. Esta lista inclui somente os clubes cadastrados.'),
  ('pt-BR','graph-class-country','No Brasil, conheço estes {class}: {entities}. Esta lista inclui somente os registros cadastrados.'),

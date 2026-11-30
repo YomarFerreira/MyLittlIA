@@ -1,8 +1,4 @@
-/**
- * v0.28.2 — resolvedor conservador de elipses relacionais.
- * Sem LLM externa ou novos pesos. Retém somente um frame estruturado da conversa.
- * Não interpreta falta de evidência como falsidade nem ensina fatos automaticamente.
- */
+/** Resolve elipses relacionais a partir do estado estruturado da conversa. */
 import { normalize } from '../persistence/database.js';
 import { readableName } from '../language/proper-names.js';
 
@@ -26,7 +22,7 @@ function parseDirect(q) {
 }
 function parseEllipsis(q,previous) {
   if(previous?.operation!=='relational-query' || !previous.entity || !previous.property) return null;
-  // "E leite?", "E água?", "E o leite?"; recusar temas e perguntas novas.
+  // Complementos curtos: "E leite?", "E água?", "E o leite?".
   const m=q.match(/^(?:e\s+)(?:(?:o|a|os|as)\s+)?([a-z][a-z0-9 ]{1,42})$/);
   if(!m) return null;
   const object=m[1];

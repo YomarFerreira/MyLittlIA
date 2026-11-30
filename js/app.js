@@ -168,8 +168,7 @@ async function run(){
   $('prompt').value = '';
   $('prompt').focus();
   trace = executeSimulated(message);
-  // O simulador possui medições locais. As etapas neurais e a resposta real
-  // passam por serviços distintos: seus tempos NÃO devem ser inventados.
+  // O simulador tem medições locais; etapas neurais e resposta vêm de serviços distintos.
   for (const index of [2,3,4,7,8]) {
     trace.steps[index].durationMs=null;
     trace.steps[index].timingNote='Esta operação não foi cronometrada isoladamente na execução real.';
@@ -177,7 +176,6 @@ async function run(){
   const messageGeneration=chatGeneration;
   const chatStarted=performance.now();
   // Respostas e referências são recuperadas junto ao histórico da conversa.
-  // A classificação neural ainda NÃO produz estas respostas.
   const chat=await api('/chat/messages',{
     method:'POST',data:{text:trace.prompt,conversationId:activeChatId}
   });
@@ -287,7 +285,6 @@ async function run(){
 }finally{sendingMessage=false;$('run').disabled=false;}}
 $('run').onclick=run;
 // Enter envia a mensagem; Shift+Enter insere uma nova linha.
-// O atalho se aplica somente ao campo principal, sem afetar os formulários de ensino.
 $('prompt').addEventListener('keydown', event => {
   if (event.isComposing || event.keyCode === 229 || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -347,7 +344,7 @@ $('retrain').onclick=()=>{stopTimer();try{const result=train({epochs:Number($('e
 $('add-example').onclick=async()=>{try{await api('/examples',{method:'POST',data:{text:$('example-text').value,label:$('example-label').value}});addExample($('example-text').value,$('example-label').value);$('example-text').value='';$('example-status').textContent='Exemplo adicionado. Clique em “Treinar modelo” para aplicar o novo conjunto.';renderExamples();}catch(error){$('example-status').textContent=error.message;}};
 for(const label of trainingInfo().classes){const option=document.createElement('option');option.value=label;option.textContent=label;$('example-label').append(option);}drawTraining();renderExamples();
 
-// Exemplos contextuais: alteram somente placeholders, nunca conteúdo digitado.
+// Exemplos contextuais exibidos como placeholders.
 const knowledgePlaceholders = {
   capital: {question:'Ex.: Qual é a capital de Alagoas?', answer:'Ex.: A capital de Alagoas é Maceió.'},
   perguntar_bebida: {question:'Ex.: O que o gato bebe?', answer:'Ex.: O gato bebe água.'},
@@ -361,11 +358,8 @@ function updateKnowledgePlaceholders(){
 }
 $('knowledge-intent').addEventListener('change',updateKnowledgePlaceholders);
 updateKnowledgePlaceholders();
-// Base explícita: CRUD e persistência independente do classificador neural.
-// A lista de registros foi removida. Edição e revisão são feitas via JSON,
-// com importação transacional e atualização explícita no banco de dados.
 function renderKnowledge() {
-    // Mantido como ponto de extensão para o gerenciador de conhecimentos.
+    // Ponto de extensão para o gerenciador de conhecimentos.
 }
 $('save-knowledge').onclick = async () => {
     try {
@@ -458,7 +452,7 @@ async function initialize() {
 }
 initialize();
 
-// v0.8 — Conversa supervisionada e consulta de relações.
+// Conversa supervisionada e consulta de relações.
 let conversationId=null;
 const relationPageSize = 40;
 let relationPage = 0;

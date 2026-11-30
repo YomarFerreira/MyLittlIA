@@ -1,5 +1,5 @@
 // Gerador neural didático por palavras: janela posicional de 8 tokens.
-// Embeddings e projeção linear são ajustados por SGD; não utiliza atenção.
+// Embeddings e projeção linear são ajustados por SGD.
 import {readNeuralModel,importLegacyNeuralModel,saveNeuralTraining} from '../persistence/neural-storage.js';
 const CONTEXT=8,DIM=20,UNK='<UNK>',PAD='<PAD>',END='<FIM_RESPOSTA>'; 
 const DEFAULT=`pergunta: qual é a capital de pernambuco? resposta: recife.\npergunta: qual é a capital de sergipe? resposta: aracaju.\npergunta: qual é a capital de alagoas? resposta: maceió.\npergunta: o que o gato bebe? resposta: água.\npergunta: o gato é um animal? resposta: sim.\npergunta: o que é um felino? resposta: um mamífero.\n`;
@@ -39,8 +39,8 @@ function detokenize(tokens){return tokens.join(' ').replace(/\s+([,.!?;:])/g,'$1
 export function generateWords(input={}){if(!model?.trainedSteps)throw Object.assign(Error('Treine o modelo de palavras primeiro.'),{status:409});const prompt=String(input.prompt??'').slice(0,500);if(!prompt.trim())throw Object.assign(Error('Informe o começo da geração.'),{status:400});const count=Number(input.length??30),temperature=Number(input.temperature??0.7);if(!Number.isInteger(count)||count<1||count>80||!Number.isFinite(temperature)||temperature<0.2||temperature>1.5)throw Object.assign(Error('Parâmetros inválidos.'),{status:400});const dict=new Map(model.vocab.map((w,i)=>[w,i]));const inputTokens=tokenizeWords(prompt);let ids=Array(CONTEXT).fill(0).concat(inputTokens.map(t=>dict.get(t)??1));const emitted=[],trace=[];let ended=false;for(let pos=0;pos<count;pos++){const context=ids.slice(-CONTEXT),{probs}=prediction(context),adjusted=probs.map((v,i)=>i<2?0:Math.pow(v,1/temperature)),sum=adjusted.reduce((a,b)=>a+b,0);let r=Math.random()*sum,selected=2;for(let j=2;j<adjusted.length;j++){r-=adjusted[j];if(r<=0){selected=j;break;}}const top=probs.map((p,i)=>({token:model.vocab[i],probability:Number(p.toFixed(5))})).filter(x=>x.token!==PAD&&x.token!==UNK).sort((a,b)=>b.probability-a.probability).slice(0,5);if(pos<30)trace.push({position:pos+1,context:context.map(x=>model.vocab[x]),selected:model.vocab[selected],top});if(model.vocab[selected]===END){ended=true;break;}ids.push(selected);emitted.push(model.vocab[selected]);}return {text:detokenize(emitted),generatedTokens:emitted.length,ended,trace,status:wordStatus()};}
 
 
-// Inferência determinística para o inspetor: utiliza exatamente os embeddings,
-// matriz de projeção e bias do modelo gerativo treinado. Não gera a resposta do chat.
+// Inferência determinística para o inspetor, com os embeddings, a matriz de
+// projeção e o bias do modelo treinado.
 export function inspectWordInference(text) {
   const tokens = tokenizeWords(String(text ?? '').slice(0, 1000));
   if (!model?.trainedSteps) return { available:false, reason:'O modelo por palavras ainda não foi treinado.', tokens };

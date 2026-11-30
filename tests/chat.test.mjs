@@ -18,13 +18,13 @@ try {
  const acceptance=sendChatMessage(db,{conversationId:invitation.conversationId,text:'Sim, posso.'});
  assert.match(acceptance.reply,/o que voc[eê] gostaria de me ensinar/i);
  assert.equal(acceptance.result.kind,'conversation-teaching-invitation');
- // Reproduz o relato do usuário: 'Sim, claro.' também precisa confirmar o convite.
+ // 'Sim, claro.' também confirma o convite.
  const invitationClaro = sendChatMessage(db,{text:'A capital de Pernambuco é violenta?'});
  const acceptanceClaro = sendChatMessage(db,{conversationId:invitationClaro.conversationId,text:'Sim, claro.'});
  assert.equal(acceptanceClaro.result.kind,'conversation-teaching-invitation');
  assert.match(acceptanceClaro.reply,/o que voc[eê] gostaria de me ensinar/i);
 
- // Mesma intenção expressa de formas diferentes: testar no contexto do convite.
+ // Variações da mesma intenção no contexto do convite.
  const affirmativeVariants = ["Posso", "Sim, claro", "Sim, posso", "Claro que sim", "Com certeza", "Claro", "Sim, o que vc precisa?", "Sim, o que você quer saber", "Sim, qual informação vc precisa?", "Posso, o que você quer saber", "Posso, qual informação vc precisa?", "Claro, qual informação vc precisa?", "Claro, o que você quer saber", "Com certeza, o que você quer saber?", "Com certeza, qual informação vc precisa?"];
  for (const phrase of affirmativeVariants) {
      const invitationVariant = sendChatMessage(db,{text:'A capital de Pernambuco é violenta?'});

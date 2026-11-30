@@ -5,8 +5,7 @@ const ANIMAL_CLASSES = ['anfibio','mamifero','inseto','herbivoro','peixe','molus
 const human = value => String(value).replaceAll('_',' ');
 const sentence = words => words.map(human).join(', ');
 
-// A síntese é calculada sobre as relações presentes no SQLite: nenhum animal ou
-// atributo é fabricado. O reconhecimento da intenção não é um modelo neural.
+// Monta o resumo a partir das relações armazenadas.
 export function topicSummaryAnswer(db, input) {
   const q = normalize(input);
   const m = q.match(/^(?:(?:o que|quais (?:coisas|informacoes)) (?:voce|vc|a mylittlia) (?:sabe|conhece|aprendeu|tem (?:de )?informacao(?:es)?) (?:sobre|de)|(?:me )?(?:fale|conte|explique) (?:um pouco )?(?:sobre|a respeito de))\s+(.+?)\s*$/);
@@ -21,8 +20,7 @@ export function topicSummaryAnswer(db, input) {
   if (!subjects.length) return null;
   const props = db.prepare(`SELECT predicate,COUNT(DISTINCT subject) n FROM knowledge_relations WHERE subject IN (SELECT DISTINCT subject FROM knowledge_relations WHERE predicate='e_um' AND object IN (${placeholders})) AND predicate <> 'e_um' GROUP BY predicate ORDER BY n DESC LIMIT 8`).all(...terms);
   const scope = animalTopic ? 'animais' : raw;
-  // O resumo conversacional não expõe tabelas, predicados nem contagens técnicas.
-  // Todas as categorias e habilidades citadas abaixo dependem de registros existentes.
+  // Apresenta categorias e habilidades cadastradas, sem detalhes técnicos.
   const categoryLabels = [...new Set(categories.map(c => human(c.object)))];
   const categoryPhrase = categoryLabels.length ? ` como ${categoryLabels.slice(0,5).join(', ')}` : '';
   const attrLabels = new Map([

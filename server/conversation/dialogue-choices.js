@@ -2,7 +2,7 @@ import {normalize} from '../persistence/database.js';
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const boundary=alias=>new RegExp(`(?:^|\\s)${esc(normalize(alias))}(?=$|\\s)`,'g');
 
-// The interpreter consumes options supplied by the pending question, not reply templates.
+// Interpreta a escolha a partir das opções oferecidas na pergunta pendente.
 export function interpretChoice(text,options) {
  const q=normalize(text);
  if(!q||/^(?:qual|quais|quem|onde|quando|como)\b/.test(q)||/\b(?:mas|porem)\b/.test(q))return null;
@@ -32,7 +32,7 @@ export function choiceCatalog(db) {
   if(!entries.has(row.metric))entries.set(row.metric,{id:row.metric,aliases:[]});
   entries.get(row.metric).aliases.push(row.alias);
  }
- // These are operation names already understood by the municipal numeric engine.
+ // Operações reconhecidas pelo motor numérico municipal.
  entries.set('area',{id:'area',aliases:['extensão territorial','extensão','área territorial','área']});
  entries.set('population',{id:'population',aliases:['população','habitantes']});
  return [...entries.values()];

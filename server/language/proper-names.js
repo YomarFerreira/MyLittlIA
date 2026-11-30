@@ -1,6 +1,6 @@
 import { normalize } from '../persistence/database.js';
 import { displayEntity } from './semantic-catalog.js';
-/** O ID técnico nunca é exibido como nome. O dicionário canônico está no SQLite. */
+/** Converte IDs internos em nomes de exibição usando o dicionário do SQLite. */
 export function readableName(value,db=null) {
   const id=normalize(String(value).replaceAll('_',' '));
   const registered=displayEntity(db,id);

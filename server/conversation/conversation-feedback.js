@@ -1,7 +1,6 @@
 /**
- * Interpreta comentários sobre a estratégia de resposta sem convertê-los
- * em novos fatos, pedidos de pontuação ou ensinamentos.
- * As verificações são realizadas sobre o SQLite atual; não inventam medidas.
+ * Interpreta comentários sobre a estratégia de resposta e verifica a
+ * disponibilidade dos dados no SQLite.
  */
 import { normalize } from '../persistence/database.js';
 import { readableName } from '../language/proper-names.js';

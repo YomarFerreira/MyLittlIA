@@ -29,7 +29,7 @@ try {
   const second='O ABC é um clube de futebol do Rio Grande do Norte. Suas cores são preto e branco.';
   const abc=extractTeachingFacts(second,db);
   assert.deepEqual(abc.map(x=>x.object),['clube_de_futebol','rio_grande_do_norte','preto','branco']);
-  // Mantém casos sem banco pré-existente: Pernambuco tem 1 palavra.
+  // Locais de uma palavra também são aceitos sem dados prévios.
   assert.deepEqual(extractTeachingFacts('O Sport é um clube de futebol de Pernambuco. Suas cores são vermelho e preto.').map(x=>x.object),[
     'clube_de_futebol','pernambuco','vermelho','preto']);
   // Sem uma classificação interpretável, não inventa uma localização truncada.

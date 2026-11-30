@@ -7,7 +7,7 @@ const tokens=value=>norm(value).split(' ').filter(Boolean);
 const key=value=>norm(value).replaceAll(' ','_');
 const contains=(text,phrase)=>(' '+text+' ').includes(' '+phrase+' ');
 
-// Context is evidence for ranking lexical candidates, never evidence for new facts.
+// Usa o contexto para ordenar os candidatos lexicais.
 export function spellingContext(db,text,conversationId=null) {
  const rows=db.prepare('SELECT subject,predicate,object FROM knowledge_relations').all();
  const entities=new Map(),parents=new Map(),properties=new Map();
@@ -35,7 +35,7 @@ export function spellingContext(db,text,conversationId=null) {
   if(!properties.has(row.entity))properties.set(row.entity,new Set());
   for(const word of tokens(row.property))properties.get(row.entity).add(word);
  }
- // Catalog aliases connect natural property wording with stored predicate names.
+ // Relaciona a linguagem natural aos predicados pelos aliases do catálogo.
  const propertyAliases=new Map();
  for(const row of db.prepare('SELECT property,alias FROM entity_fact_aliases').all()) {
   for(const word of tokens(row.alias)) {
@@ -53,7 +53,7 @@ export function spellingContext(db,text,conversationId=null) {
   const q=norm(resolveEntityText(db,input)),found=new Set();
   for(const [id,names] of entities)for(const name of names) {
    if(name.length<=3&&name!==norm(id))continue;
-   // Whole phrases and regular plurals; no substring matching inside other words.
+   // Compara frases inteiras e plurais regulares, sem buscar trechos dentro de palavras.
    if(contains(q,name)||contains(q,name+'s')||name.endsWith('al')&&contains(q,name.slice(0,-2)+'ais')){found.add(id);break;}
   }
   return found;
@@ -62,13 +62,13 @@ export function spellingContext(db,text,conversationId=null) {
  const history=conversationId?db.prepare('SELECT role,content FROM conversation_messages WHERE conversation_id=? ORDER BY rowid DESC LIMIT 2').all(conversationId).reverse():[];
  const lastUser=history.find(row=>row.role==='user')?.content??'';
  let recent=mentions(lastUser);
- // After a short confirmation, the just-produced answer identifies the focus.
+ // Após uma confirmação curta, a resposta recém-produzida identifica o foco.
  if(!recent.size&&/^(?:sim|isso|isto|exatamente|claro|ha claro|ah claro)\b/.test(norm(lastUser))) {
   const answer=history.find(row=>row.role==='assistant')?.content??'';
   if(!/^voce quis dizer/.test(norm(answer)))recent=mentions(answer);
  }
  const reset=/\b(?:outro assunto|mudar de assunto|mudando de assunto|agora sobre)\b/.test(norm(text));
- // An explicit entity/class in the current question overrides the older topic.
+ // Uma entidade ou classe explícita na pergunta substitui o tópico anterior.
  const focus=getConversationFocus(db,conversationId);
  const focused=new Set([focus?.entity,focus?.entityClass].filter(id=>id&&entities.has(id)));
  const active=current.size?current:reset?new Set():focused.size?focused:recent;

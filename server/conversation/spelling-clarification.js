@@ -30,13 +30,13 @@ export function suggestSpelling(db,text,options={}) {
  return suggestion?.corrected??null;
 }
 export function spellingSuggestion(db,text,{conversationId=null}={}) {
- // Statements and teachings are never silently repaired or turned into facts.
+ // Afirmações e ensinamentos não passam pela correção ortográfica.
  if(!/^(?:qual|quais|quem|como|onde|quando|quanto|o que)\b/.test(normalize(text))&&!(text.endsWith('?')&&/^e\b/.test(normalize(text))))return null;
  const words=vocabulary(db),context=spellingContext(db,text,conversationId),corrections=[];let changes=0;
  const corrected=text.replace(/[\p{L}]+/gu,(token,offset)=>{
   const key=normalize(token);
   if(words.has(key)||words.has(key+'r')||key.endsWith('a')&&words.has(key.slice(0,-1)+'o')||/^[A-Z]{2,3}$/.test(token)||key.endsWith('s')&&words.has(key.slice(0,-1))||key.endsWith('es')&&words.has(key.slice(0,-2))||key.endsWith('ais')&&words.has(key.slice(0,-3)+'al')||key.endsWith('eis')&&words.has(key.slice(0,-3)+'el'))return token;
-  // Article after “o que é”: short grammatical errors have little lexical evidence.
+  // Artigo após "o que é": erros em palavras curtas têm pouca evidência lexical.
   if(/o que [eé]\s*$/i.test(text.slice(0,offset))) {
    const articles=['um','uma'].filter(word=>distance(key,word)===1);
    if(articles.length===1){changes++;corrections.push({original:token,corrected:articles[0],evidence:['grammatical-position']});return articles[0];}
@@ -46,7 +46,7 @@ export function spellingSuggestion(db,text,{conversationId=null}={}) {
   const options=[...words].filter(([w])=>Math.abs(w.length-key.length)<=limit&&(key.length>3||grammar.includes(w)))
    .map(([w,label])=>({word:w,label,d:distance(key,w)})).filter(x=>x.d<=limit).sort((a,b)=>a.d-b.d);
   if(!options.length)return token;
-  // Context only breaks ties at the best lexical distance; it cannot force a remote match.
+  // O contexto só desempata candidatos com a mesma distância lexical mínima.
   const nearest=options.filter(option=>option.d===options[0].d)
    .map(option=>({...option,...context.score(option.word)})).sort((a,b)=>b.score-a.score);
   if(nearest.length>1&&(nearest[0].score===nearest[1].score||nearest[0].score<2))return token;

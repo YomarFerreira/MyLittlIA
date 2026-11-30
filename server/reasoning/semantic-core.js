@@ -1,8 +1,6 @@
 /**
- * MylittlIA v0.28 — núcleo de compreensão e planejamento semântico.
- * Não utiliza LLM pré-treinada. Extrai um plano verificável, pede esclarecimentos
- * quando faltam critérios e usa a rede neural local como sinal auxiliar.
- * Interpretar uma frase NÃO equivale a confirmar um fato.
+ * Interpreta a mensagem e monta um plano semântico. Pede esclarecimentos quando
+ * faltam critérios e usa a rede neural local como sinal auxiliar.
  */
 import { normalize } from '../persistence/database.js';
 import { genericSemanticAnswer } from './generic-semantic.js';
@@ -63,7 +61,7 @@ export function resolveEntity(db, text, previous=null, {ignore=[]}={}) {
   // não podem ser escolhidas como a entidade consultada.
   for(const name of entityCatalog(db))if(!ignore.includes(name)&&wordBoundary(name).test(normalized))candidates.push({id:name,source:'known-name',score:name.length});
   for(const {phrase:alias,canonical:name} of getLexicon(db,'entity_alias'))if(wordBoundary(alias).test(normalized))candidates.push({id:name,source:'uf-alias',score:alias.length+1});
-  // 'Rio' pode ser estado ou cidade. Solicitar contexto quando for relevante.
+  // 'Rio' pode indicar estado ou cidade e depende do contexto.
   if(wordBoundary('rio').test(normalized) && !wordBoundary('rio de janeiro').test(normalized))
      candidates.push({id:'rio de janeiro',source:'ambiguous-alias',score:2});
   // Em perguntas 'O Amapá fica no Norte do Brasil?', Brasil é contexto, não sujeito.
@@ -132,7 +130,7 @@ export function saveSemanticState(db,conversationId,state) {
      .run(conversationId,JSON.stringify(state));
 }
 
-/** Returns null for unhandled intent so legacy tools remain available. */
+/** Retorna null quando a intenção deve seguir para os outros mecanismos. */
 export function understandAndPlan(db,text,previous=null,neuralIntent=null) {
   const {normalized:q,corrections}=normalizeSemanticText(text,db);
   const social=socialIntents(db,q);
@@ -185,8 +183,7 @@ export function understandAndPlan(db,text,previous=null,neuralIntent=null) {
         statistics:found.interpretation,resolvedQuery:query},validation:{ok:true,reason:'Estatística calculada sobre o conjunto de medidas do SQLite'}};
     return result(`Entendi que você quer ${statistic==='middle'?'a cidade do meio':statistic==='median'?'a mediana':'a média'} por ${metric}, mas ainda não tenho valores suficientes para calcular isso.`,plan,{kind:'semantic-data-gap'});
   }
-  // Uma pergunta sobre a própria conversa não é uma nova pergunta geográfica.
-  // Ela nunca deve desencadear o mecanismo de ensino ou trocar o assunto.
+  // Uma pergunta sobre a própria conversa não inicia consulta geográfica nem ensino.
   if (previousRank && asksWhyClarified(q)) {
     const metric={area:'extensão territorial',population:'população',gdp:'PIB'}[previous?.property];
     const subject=previous?.entity ? `as cidades ${placeArticle(previous.entity,db)}` : 'as cidades';
@@ -231,7 +228,6 @@ export function understandAndPlan(db,text,previous=null,neuralIntent=null) {
     Object.assign(plan,{property,operation:'ranking',order,position,pendingClarification:state.pendingClarification,contextAfter:state,state});
     if(!property) return result(`${socialAnswer?socialAnswer+' ':''}Você quer comparar as cidades ${placeArticle(plan.entity,db)} por população, extensão territorial ou PIB?`,plan);
 
-    // Consulta estruturada: somente respostas com medidas ou aviso explícito de ausência.
     const query=queryForRank(plan);
     const found=genericSemanticAnswer(db,query);
     if(found && validatePlannedAnswer(plan,found).ok) {
@@ -269,7 +265,7 @@ export function understandAndPlan(db,text,previous=null,neuralIntent=null) {
       const validation=validatePlannedAnswer(plan,candidate);
       if(validation.ok) return result(`${socialAndTime?socialAndTime+' ':''}${candidate.answer}`,plan,{path:candidate.path,source:'knowledge_relations',validation});
     }
-    // Fallback para o cadastro de perguntas sem introduzir um novo fato.
+    // Usa os conhecimentos cadastrados como fallback.
     const fact=semanticAnswer(db,`Qual a capital de ${plan.entity}?`);
     if(fact && !['unknown','ambiguous'].includes(fact.kind)) {
       const answer = (fact.answer || '').replace(/\bcapital de ([a-z ]+) é ([a-z ]+)\./i,(_,a,b)=>`capital ${placeArticle(a,db)} é ${readableName(b,db)}.`);
@@ -282,7 +278,7 @@ export function understandAndPlan(db,text,previous=null,neuralIntent=null) {
     return result(socialAndTime,plan);
   }
   if(social.length && !hasCapital && !hasRank) {
-    // Não descartar uma pergunta factual só porque a mensagem começou com “Olá”.
+    // Uma saudação inicial pode acompanhar uma pergunta factual.
     if(/\b(?:cidade|municipio|bandeira|populacao|industria|empresa|praia|regiao|fronteira|localizado|fica)\b/.test(q)) {
       const factual=q.replace(/^(?:oi|ola|opa|bom dia|boa tarde|boa noite)\s*/, '');
       const found=genericSemanticAnswer(db,factual) || semanticAnswer(db,factual);

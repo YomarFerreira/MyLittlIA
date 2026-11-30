@@ -16,7 +16,7 @@ const cmd = (script, ...args) => spawnSync(process.execPath, [script, '--db', db
 try {
   let db = createDatabaseAtVersion(dbPath,9);
   createKnowledge(db, { question: 'Qual a capital do Acre?', answer: 'Rio Branco.', intent: 'capital' });
-  // Fixture real da v9: não remove apenas o histórico de um schema moderno.
+  // Usa uma base criada com o schema v9.
   db.close();
 
   const before = cmd('scripts/train-intent-from-db.mjs');

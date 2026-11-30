@@ -41,7 +41,7 @@ try {
  assert.equal(second.result.interpretation.contextAfter.criterion,'area');
  const year=sendChatMessage(db,{conversationId:first.conversationId,text:'por população'});
  assert.match(year.reply,/habitantes/i);
- // Registros sem ano devem gerar ranking indicativo, sem inventar a data.
+ // Registros sem ano geram um ranking indicativo.
  add('cidade_d','pertence_a','pernambuco');
  add('cidade_e','pertence_a','pernambuco');
  add('cidade_d','area_km2','9.000 km2');

@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 
-// Explicit ordered history: SQL files are immutable upgrade steps, not clutter.
+// Migrations em ordem de aplicação.
 const versions = Array.from({length:28}, (_, index) => index + 2);
 
 export const LATEST_SCHEMA_VERSION=versions.at(-1);

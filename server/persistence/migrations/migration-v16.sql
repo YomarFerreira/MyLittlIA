@@ -1,4 +1,4 @@
--- v16: sons/vocalizações — somente linguagem; fatos continuam em knowledge_relations.
+-- Linguagem para sons e vocalizações.
 INSERT OR IGNORE INTO conversational_templates(language,template_key,template_text)
  VALUES ('pt-BR','property-sound','Sobre os sons de {entity}, sei que {values}.');
 INSERT OR IGNORE INTO semantic_predicate_phrases(property,predicate,template_text) VALUES

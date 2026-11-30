@@ -1,6 +1,5 @@
 import { registerNeuralExamples } from '../neural/neural-examples.js';
-// Persistência neural centralizada: SQLite é a única fonte ativa de checkpoints.
-// Arquivos JSON legados são importados uma vez, sem remoção ou sobrescrita.
+// Armazena os checkpoints no SQLite e importa uma vez os arquivos JSON legados.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 let database = null;

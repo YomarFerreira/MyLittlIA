@@ -1,4 +1,4 @@
-// Interpolação controlada: somente variáveis fornecidas pelo motor, sem executar código.
+// Substitui somente as variáveis fornecidas pelo motor.
 export function renderConversationalTemplate(db, key, vars={}) {
   const row = db.prepare(`SELECT template_text FROM conversational_templates
     WHERE language='pt-BR' AND template_key=? AND active=1`).get(key);

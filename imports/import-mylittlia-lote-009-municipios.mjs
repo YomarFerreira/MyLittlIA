@@ -1,9 +1,9 @@
 /**
- * Lote 009 — Importação direta IBGE -> SQLite MylittlIA
+ * Lote 009: importa dados do IBGE para o SQLite.
  * node imports/import-mylittlia-lote-009-municipios.mjs --dry-run
  * node imports/import-mylittlia-lote-009-municipios.mjs --apply
- * Requer Node 22+, internet, banco existente; nunca sobrescreve pesos.
- * População 2026, PIB 2023, área Censo 2022; não inclui organizações não verificadas.
+ * Requer Node 22+, internet e um banco existente.
+ * População 2026, PIB 2023 e área do Censo 2022.
  */
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';

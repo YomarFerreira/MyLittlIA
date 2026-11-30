@@ -9,7 +9,7 @@ const POP = /\b(?:populacao|populos[ao]s?|habitantes)\b/;
 const GDP = /\b(?:pib|economia|riqueza|ricas?)\b/;
 const CITY = /\b(?:cidades?|municipios?)\b/;
 const RANK = /\b(?:maior(?:es)?|menor(?:es)?|ranking|classificacao|mais|menos|diferenca|comparar|superior|inferior|acima|abaixo|depois|antes)\b/;
-// Operações sobre o conjunto numérico, não respostas pré-cadastradas.
+// Operações sobre o conjunto numérico.
 export function statisticalOperation(q) {
   const text=normalize(q);
   if (/\bmediana\b/.test(text)) return 'median';

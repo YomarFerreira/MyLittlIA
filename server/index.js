@@ -148,7 +148,7 @@ const server = http.createServer(async (req, res) => {
         const file = resolve(root, '.' + (decoded === '/' ? '/index.html' : decoded));
         if (file !== root && !file.startsWith(root + sep)) return reply(res, 403, { error:'Acesso negado.' });
         const relative = file.slice(root.length + 1).replaceAll('\\', '/');
-        // Do not expose database, source server code or development artifacts.
+        // Restringe os arquivos públicos aos recursos da interface.
         if (!/^(?:index\.html|favicon\.(?:png|ico)|css\/[^/]+\.css|js\/[\w./-]+\.js)$/.test(relative) || relative.includes('..')) {
             return reply(res, 404, { error:'Arquivo não encontrado.' });
         }

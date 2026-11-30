@@ -3,7 +3,6 @@
  * Execução a partir da raiz do projeto: node imports/import-mylittlia-lote-002-animais-cidades-bebidas-cores.mjs --dry-run
  *                                            node imports/import-mylittlia-lote-002-animais-cidades-bebidas-cores.mjs --apply
  * Opcional: --db <caminho do SQLite>.
- * NUNCA exclui, substitui ou modifica pesos manuais. Nunca cria banco por engano.
  */
 import {readFileSync,existsSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';

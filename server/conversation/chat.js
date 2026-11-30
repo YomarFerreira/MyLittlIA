@@ -30,17 +30,15 @@ import {extractTeachingFacts, stageTeachingFacts, previewTeaching, generalGraphA
 
 const APPLICATION_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 const UNKNOWN = 'Ainda não sei responder a essa pergunta. Você pode me ensinar algo sobre esse assunto?';
-// Reconhece a INTENÇÃO de aceitar um convite, sem enumerar frases completas.
-// Só deve ser usado quando a resposta anterior da IA pediu ajuda para aprender.
-// Ainda é interpretação por padrões, não aprendizado neural de linguagem.
+// Reconhece a aceitação de um convite para ensinar feito na resposta anterior.
 const acceptanceOpeners = [
     /^(?:claro que sim|com certeza|sim|claro|posso|sem duvida|com prazer|pode ser|ok|tudo bem|beleza|quero)(?=$|\s|,)/,
     /^(?:certamente|combinado)(?=$|\s|,)/
 ];
 const affirmativeContinuation = /^(?:(?:claro que sim|com certeza|sim|claro|posso|sem duvida|com prazer|pode ser|ok|tudo bem|beleza|quero|certamente|combinado)(?:\s+|,\s*)?)*$/;
 const helpfulFollowup = /^(?:(?:e\s+)?(?:o que|qual|quais)(?:\s+(?:voce|vc))?\s+(?:quer|precisa|gostaria)(?:\s+(?:de\s+)?(?:saber|aprender|conhecer|que eu ensine|que eu explique|informacao|informacoes))?|(?:o que|qual|quais)\s+(?:informacao|informacoes|assunto|coisa|coisas)(?:\s+(?:voce|vc))?\s+(?:quer|precisa|gostaria)(?:\s+(?:de\s+)?(?:saber|aprender|conhecer))?|(?:sobre o que|por onde)\s+(?:comecamos|voce quer saber))\??$/;
-// Perguntas complementares de disponibilidade não precisam seguir só uma ordem.
-// Ex.: "Sim, qual informação você precisa?" e "Posso, o que você quer saber?".
+// Aceita variações de ordem, como "Sim, qual informação você precisa?" e
+// "Posso, o que você quer saber?".
 const followupPatterns = [
     /^(?:o que|qual|quais)\s+(?:voce|vc)\s+(?:quer|precisa|gostaria)(?:\s+(?:de\s+)?(?:saber|aprender|conhecer))?\??$/,
     /^(?:qual|quais)\s+(?:informacao|informacoes)\s+(?:voce|vc)\s+(?:quer|precisa)(?:\s+(?:saber|receber))?\??$/,
@@ -87,16 +85,14 @@ function lastUnknownQuestion(history) {
     return null;
 }
 
-// O convite anterior não transforma qualquer mensagem seguinte em conhecimento.
-// Saudações e perguntas sempre são tratadas como novas intenções.
+// Saudações e perguntas iniciam uma nova intenção, mesmo após um convite para ensinar.
 function isNewConversationalIntent(db, text, version) {
     if (selfAwarenessAnswer(db, text, version) || temporalAnswer(text)) return true;
     const q = normalize(text);
     return /\?$/.test(text.trim()) || /^(?:quem|qual|quais|quando|onde|como|por que|porque|o que|quantos|quantas|me diga|me conte|explique|fale sobre|voce sabe|voce conhece)\b/.test(q);
 }
 
-// Apenas afirmações reconhecíveis, dados estruturados ou explicações substantivas.
-// Em caso de dúvida, não se cria uma pendência de conhecimento.
+// Aceita afirmações reconhecíveis, dados estruturados ou explicações substantivas.
 function isSubstantiveTeaching(text, normalized) {
     if (/(?:^|\n)\s*\d{1,3}[.)]\s+\S/m.test(text)) return true;
     if (extractStatement(text)) return true;
@@ -123,7 +119,6 @@ export function conversationHistory(db, id) {
         WHERE conversation_id=? ORDER BY rowid LIMIT 500`).all(id);
 }
 
-// Mensagens de ensino permanecem como afirmações do usuário, não fatos comprovados.
 const freshnessPhrases = [
     'Hum, informação nova para mim...',
     'Hummm, informação fresquinha para meus neurônios...',
@@ -172,9 +167,8 @@ function executeChatMessage(db, payload) {
     const priorFocus=getConversationFocus(db,id);
     const awaitingTeaching = pendingTeachingInvitation(history);
     const awaitingExplanation = awaitingTeachingExplanation(history);
-    // Depois de um convite para ensinar, uma afirmação substantiva (sem '?') é o
-    // próprio ensinamento: não pode ser reescrita pelo foco como nova consulta
-    // (ex.: 'A capital da Mongólia é Ulan Bator.' virava 'Qual capital de capital?').
+    // Depois de um convite para ensinar, uma afirmação substantiva sem '?' é o próprio
+    // ensinamento e não pode ser reescrita pelo foco como uma nova consulta.
     const rawNormalized = normalize(text);
     const teachingStatement = (awaitingTeaching || awaitingExplanation) && !text.includes('?')
         && !teachingRefusal.test(rawNormalized) && !acceptsTeachingInvitation(text)
@@ -186,29 +180,23 @@ function executeChatMessage(db, payload) {
     let result = focusResolution?.result??null;
     const neuralIntent = classifyIntent(db,text);
     const semanticState=getSemanticState(db,id);
-    // O estado de um ranking só continua válido enquanto o turno imediatamente
-    // anterior também pertencer ao domínio municipal. Evita contaminação entre assuntos.
+    // O ranking só permanece ativo se a pergunta anterior também for do domínio municipal.
     const priorUser=[...history].reverse().find(m=>m.role==='user');
     const staleMunicipalRanking=semanticState?.operation==='ranking'
       && priorUser && !isRecentMunicipalContext(priorUser.content);
     const activeSemanticState=staleMunicipalRanking?null:semanticState;
-    // Identidade, capacidades e metadados do aplicativo têm precedência sobre o plano genérico.
-    // Evita interpretar perguntas simples sobre a MylittlIA como desconhecimento.
+    // Identidade e capacidades do aplicativo têm precedência sobre o plano genérico.
     const identityResult=selfAwarenessAnswer(db,text,APPLICATION_VERSION);
     if(!result)result=['capabilities','origin-unverified'].includes(identityResult?.interpretation?.intent) ? identityResult : null;
-    // Perguntas explícitas sobre o que está cadastrado devem consultar o SQLite
-    // antes de interpretações contextuais ou convites para ensinar.
-    // Consultas genéricas em relações, inclusive no sentido inverso (valor -> entidades).
-    // Comparações têm prioridade sobre listas de fatos: '3 maiores clubes'
-    // não deve despejar centenas de nomes nem assumir métrica inexistente.
+    // Comparações são avaliadas antes das listagens: "3 maiores clubes" exige
+    // uma métrica, não apenas uma lista de nomes.
     if (!result) result=comparativeRankingAnswer(db,text);
     const limbTeaching=extractLimbStatement(text);
     if (!result && limbTeaching) {
         result={kind:'multi-teaching-pending',answer:previewTeaching(db,[limbTeaching]),
           interpretation:{intent:'extract-teaching-relations',parser:'limb-quantity',neuralUsedForAnswer:false}};
     }
-    // Uma correção com propriedade e entidade explícitas retoma essa consulta,
-    // sem reusar uma resposta anterior sobre outra característica.
+    // Uma correção com propriedade e entidade explícitas retoma essa consulta.
     const propertyCorrection=normalized.match(/^(?:mas )?(?:eu )?perguntei sobre (?:as )?patas (?:do|da|de) (.+)$/);
     const limbQuestion=propertyCorrection ? `Quantas patas tem ${propertyCorrection[1]}?` : text;
     if (!result && /\b(?:quantas patas|numero de patas|quantidade de patas)\b/.test(normalize(limbQuestion))) result=propertyQueryAnswer(db,limbQuestion);
@@ -216,13 +204,10 @@ function executeChatMessage(db, payload) {
     if (!result) result=entityFactAnswer(db,text);
     if (!result) result=resolveDialogueFocus(db,text,history);
     if (!result) result=generalGraphAnswer(db,text);
-    // Uma explicação pode produzir diversas propostas; nenhuma é incorporada sem aprovação.
-    // Somente enunciados afirmativos com duas ou mais relações entram nesta rota;
-    // mensagens normais continuam com as regras legadas.
+    // Afirmações com várias relações geram propostas separadas para revisão.
     let multipleTeachingFacts=limbTeaching ? [limbTeaching] : [];
     let teachingSourceText=text;
-    // Recupera somente ensinamentos explícitos do usuário nesta conversa.
-    // Nunca usa respostas da IA como evidência nem reabre uma proposta rejeitada.
+    // Recupera ensinamentos do usuário nesta conversa, exceto propostas já revisadas.
     if (result?.kind==='property-missing' && result.interpretation?.property==='numero_patas_tipico') {
         const subject=result.interpretation.entity;
         const candidates=new Map();
@@ -256,7 +241,6 @@ function executeChatMessage(db, payload) {
     }
     if (!result) result=topicSummaryAnswer(db,text);
     // Um novo tópico explícito tem prioridade sobre o contexto relacional anterior.
-    // Ex.: após 'O que o gato bebe?', 'O que é um flamingo?' não pode virar bebida.
     // 'E um gato?' depois de uma definição significa 'O que é um gato?'.
     const shortDefinition=normalized.match(/^e\s+(?:um|uma)\s+([a-z][a-z0-9 ]{1,55})\??$/);
     const lastUser=[...history].reverse().find(message=>message.role==='user');
@@ -270,9 +254,8 @@ function executeChatMessage(db, payload) {
         }
     }
     if (!result) result=contextualClassificationAnswer(db,text,history);
-    // Contexto compartilhado por TODAS as propriedades, não apenas vocalizações.
-    // Mantém o último sujeito citado pelo usuário; uma entidade nova explícita
-    // sempre prevalece em propertyQueryAnswer. Não herda respostas da IA.
+    // Pronomes usam o último sujeito citado pelo usuário, exceto quando a pergunta
+    // informa uma nova entidade.
     if (!result && /\?$/.test(text) && /\b(?:ele|ela|dele|dela|esse|essa|isso)\b/.test(normalized)) {
         const subjects=db.prepare('SELECT DISTINCT subject FROM knowledge_relations').all()
             .map(row=>row.subject).sort((a,b)=>b.length-a.length);
@@ -288,8 +271,8 @@ function executeChatMessage(db, payload) {
         const contextualSubject=mentionedSubjects.find(subject=>db.prepare("SELECT 1 FROM knowledge_relations WHERE subject=? AND predicate IN ('e_um','revestimento','numero_patas_tipico','habitat','come','bebe') LIMIT 1").get(subject)) || mentionedSubjects[0];
         if (contextualSubject) result=propertyQueryAnswer(db,text,contextualSubject);
     }
-    // Consultas novas que o motor legado não conhece. Demais consultas seguem
-    // pela rota original, evitando respostas duplicadas como "bebe bebe água".
+    // Antecipa só estas propriedades; as demais seguem pelas rotas abaixo para
+    // evitar verbos duplicados, como "bebe bebe água".
     if (!result) {
         const candidate=propertyQueryAnswer(db,text);
         if (candidate && (['distribution','domestic','prey','food'].includes(candidate.interpretation.property)
@@ -300,12 +283,10 @@ function executeChatMessage(db, payload) {
     if (!result) result=resolveRelationalTurn(db,text,activeSemanticState);
     if (!result && (text.includes('?')||!extractStatement(text))) result=resolveClassMembership(db,text);
     if (!result) result=propertyQueryAnswer(db,text);
-    // O classificador neural é um sinal auxiliar; só roteamos quando há confiança suficiente.
-    // Nunca transforma uma pergunta em ensinamento automaticamente.
+    // A intenção neural só participa do roteamento quando a confiança é suficiente.
     const neuralRoute = neuralIntent.reliable ? neuralIntent.label : null;
-    // Um convite para ensinar também pode ser respondido diretamente com dados,
-    // inclusive uma lista numerada iniciada por 'Sim, posso'.
-    // Não cadastramos como fato: a informação permanece pendente de revisão.
+    // A resposta a um convite pode trazer os dados diretamente, inclusive em uma
+    // lista iniciada por 'Sim, posso'. O conteúdo fica pendente de revisão.
     const contextFilter=/^(?:em|por) (?:extensao|area|populacao|pib)$|^(?:e )?em 20\d{2}$|^(?:somente as capitais|do nordeste)$/.test(normalized);
     const newIntent = isNewConversationalIntent(db,text,APPLICATION_VERSION)
         || (neuralRoute !== null && ['greeting','temporal','location','knowledge'].includes(neuralRoute));
@@ -376,7 +357,7 @@ function executeChatMessage(db, payload) {
             interpretation:{intent:'greeting',parser:'scratch-neural-intent',neuralUsedForAnswer:true}};
     }
     if (!result) result=temporalAnswer(text,history);
-    // Complemento temporal contextual que antes caía no fluxo de ensino.
+    // Complemento temporal que depende do contexto da conversa.
     if (!result && neuralRoute==='temporal' && /amanh[ãa]/i.test(text)
         && /hora/i.test(text) && history.some(m=>m.role==='assistant' && /(?:agora s[aã]o|horas s[aã]o|fuso)/i.test(m.content))) {
         const hour = new Intl.DateTimeFormat('pt-BR',{timeZone:process.env.MYLITTLIA_TIMEZONE||'America/Recife',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
@@ -404,8 +385,8 @@ function executeChatMessage(db, payload) {
             interpretation:{intent:'pending-knowledge',parser:'conversation-memory',neuralUsedForAnswer:false}};
     }
     if (result?.kind==='unknown') result=null;
-    // Após uma mudança explícita de assunto, não manter rankings antigos
-    // como contexto persistido para futuras perguntas elípticas.
+    // Uma mudança explícita de assunto descarta o ranking anterior para não afetar
+    // futuras perguntas elípticas.
     if (result && !result.semanticState && ['ranking','comparison'].includes(semanticState?.operation)
         && !isRecentMunicipalContext(text)) {
         result={...result,semanticState:{operation:'topic-changed',entity:null,property:null,

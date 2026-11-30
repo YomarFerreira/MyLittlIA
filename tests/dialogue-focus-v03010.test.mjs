@@ -47,7 +47,7 @@ try{
  other=sendChatMessage(db,{conversationId:id2,text:'E do Sport?'});
  assert.match(other.reply,/gostaria de saber|sobre Sport/i);
  assert.doesNotMatch(other.reply,/Sport.*km²|[áa]rea.*Sport/i);
- // As respostas conversacionais podem ser modificadas pelo usuário sem alterar o código.
+ // As respostas podem ser personalizadas no banco.
  db.prepare("UPDATE conversational_templates SET template_text='Critério necessário: {subject}.' WHERE template_key='focus-ranking-criteria'").run();
  let custom=sendChatMessage(db,{conversationId:cid,text:'Quais os títulos dos times de Pernambuco?'});
  custom=sendChatMessage(db,{conversationId:cid,text:'E qual o maior deles?'});

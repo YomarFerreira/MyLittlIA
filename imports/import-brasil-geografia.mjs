@@ -1,9 +1,8 @@
 /**
- * MylittlIA — Importador de geografia/economia do Brasil (2026-11)
- * Compatível com o projeto v0.18.1; Node >=22.13; não altera migrations ou pesos.
+ * Importador de geografia e economia do Brasil.
  * Uso: node imports/import-brasil-geografia.mjs --dry-run
  *      node imports/import-brasil-geografia.mjs --apply
- * O conjunto é CURADO: listas de exemplos NÃO são rankings nem listas completas.
+ * As listas de exemplos não são rankings nem listas completas.
  */
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -435,7 +434,7 @@ addAll('Brasil','tem',neighbors.map(x => `fronteira terrestre com ${x}`),'fronte
 add('Brasil','tem','fronteira com a Guiana Francesa (território da França)','fronteira',URLS.borders);
 add('Brasil','tem','litoral no Oceano Atlântico','geografia',URLS.ibge);
 const capitalCoast = new Set(['MA','CE','RN','PB','PE','AL','SE','BA','ES','RJ','SC']);
-// Alguns municípios da região metropolitana são APENAS EXEMPLOS, não cobertura integral.
+// Exemplos de municípios da região metropolitana, sem cobertura integral.
 for (const s of states) {
  const n=s.name;
  add(n,'localizado_em',s.region,'regiao',URLS.ibge);
@@ -450,7 +449,7 @@ for (const s of states) {
  addAll(n,'tem',csv(s.beaches).map(x=>`praia ou destino costeiro conhecido: ${x}`),'praias_referencia',URLS.tourism,null,'Seleção ilustrativa, não ranking de beleza.');
  addAll(n,'tem',csv(s.companies).map(x=>`empresa com operacoes relevantes: ${x}`),'empresas_referencia',URLS.economics,null,'Exemplos, não ranking, nem necessariamente sede da companhia.');
 }
-// Os maiores estados por extensão, sem valores aproximados não auditados.
+// Maiores estados por extensão.
 add('Amazonas','tem','primeiro lugar em area territorial entre estados','ranking_area_uf',URLS.area,2025);
 add('Pará','tem','segundo lugar em area territorial entre estados','ranking_area_uf',URLS.area,2025);
 add('Mato Grosso','tem','terceiro lugar em area territorial entre estados','ranking_area_uf',URLS.area,2025);
@@ -458,8 +457,6 @@ for (const [i,s] of [...states].sort((a,b)=>Number(b.pop2025)-Number(a.pop2025))
  add(s.name,'tem',`posicao ${i+1} em populacao entre as 27 UFs em 2025`,'ranking_populacao_uf',URLS.population,2025);
 }
 
-// Não declarar maior município por área, maior PIB municipal ou composição integral de RMs
-// sem dados específicos com ano/metodologia e cobertura das 27 UFs.
 const omitted = [
  'Ranking de municípios por área (km²) em cada UF: requer tabela municipal IBGE 2025 completa',
  'Municípios de maior PIB por UF: requer PIB dos Municípios por ano, não ranking informal de riqueza',
